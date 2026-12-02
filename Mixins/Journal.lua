@@ -39,7 +39,12 @@ local function GetActivityIconAndFormattedString(activity)
             xp = tonumber(info[3])
         end
         if tonumber(info[4]) then
-            money = C_CurrencyInfo.GetCoinTextureString(tonumber(info[4]))
+            --print(info[4], type(info[4], tonumber(info[4])))
+            local copper = tonumber(info[4]) or 0;
+            if copper < 0 then
+                copper = 0;
+            end
+            money = C_CurrencyInfo.GetCoinTextureString(copper);
         end
         return ActivityIcons[info[1]], string.format("Turned in quest: %s\nReceived %d XP and %s gold.", info[2], xp, money);
     end

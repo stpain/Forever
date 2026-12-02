@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
             <GameTooltip name="ForeverTBDRecipeTooltipEmbedded" parentKey="Tooltip" inherits="GameTooltipTemplate">
                 <Anchors>
                     <!-- <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="TOPRIGHT" x="300" y="0"/> -->
-                    <Anchor point="TOPRIGHT" x="-20" y="-30"/>
+                    <Anchor point="TOPRIGHT" x="-20" y="-24"/>
                 </Anchors>
                 <KeyValues>
                     <KeyValue key="supportsDataRefresh" value="true" type="boolean"/>
@@ -48,10 +48,10 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 
 			<!-- Professions-QualityPane-bg-top -->
 
-			<Frame parentKey="AuctionatorPanel" hidden="true">
-				<Size x="263" y="220"/>
+			<Frame parentKey="AuctionPanel" hidden="true">
+				<Size x="263" y="230"/>
 				<Anchors>
-					<Anchor point="BOTTOMRIGHT" x="-24" y="30"/>
+					<Anchor point="BOTTOMRIGHT" x="-24" y="14"/>
 				</Anchors>
 				<Layers>
 					<Layer level="BACKGROUND">
@@ -76,7 +76,62 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 							</Anchors>
 						</Texture>
 					</Layer>
+
+					<Layer level="ARTWORK">
+						<Texture parentKey="ReagentListHeader" file="Interface/Buttons/WHITE8x8"> 
+							<Size y="1"/>
+							<Gradient orientation="HORIZONTAL">
+								<MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+								<MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+							</Gradient>
+						</Texture>
+						<Texture parentKey="ReagentListFooter" file="Interface/Buttons/WHITE8x8"> 
+							<Size y="1"/>
+							<Gradient orientation="HORIZONTAL">
+								<MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+								<MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+							</Gradient>
+						</Texture>
+					</Layer>
+
+					<Layer level="OVERLAY">
+						<FontString inherits="GameFontWhite" text="I want to make....." justifyH="LEFT">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="15" y="-20"/>
+							</Anchors>
+						</FontString>
+
+						<FontString parentKey="CraftingCosts" inherits="GameFontWhite" justifyH="LEFT" justifyV="TOP">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="15" y="-30"/>
+							</Anchors>
+							<Size x="233" y="100"/>
+						</FontString>
+					</Layer>
 				</Layers>
+
+
+				<Frames>
+					<EditBox parentKey="NumberToCraft" inherits="InputBoxTemplate" autoFocus="false" numeric="true">
+						<Anchors>
+							<Anchor point="TOPRIGHT" x="-15" y="-15"/>
+						</Anchors>
+						<Size x="30" y="22"/>
+					</EditBox>
+
+					<CheckButton parentKey="IncludeInventory" inherits="CheckboxWithLabelTemplate">
+						<Anchors>
+							<Anchor point="BOTTOMLEFT" x="5" y="15"/>
+						</Anchors>
+					</CheckButton>
+
+					<Button parentKey="SearchAuctionHouse" inherits="UIPanelButtonTemplate" text="Search AH">
+						<Size x="90" y="22"/>
+						<Anchors>
+							<Anchor point="BOTTOMRIGHT" x="-8" y="19"/>
+						</Anchors>
+					</Button>
+				</Frames>
 			</Frame>
 
         </Frames>
@@ -133,6 +188,24 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
         </Scripts>
 
     </Frame>
+
+	<Frame name="ForeverTBDAuctionPanelReagentRow" virtual="true">
+		<Size x="233" y="15"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Name" justifyH="LEFT" inherits="GameFontNormalSmall">
+					<Anchors>
+						<Anchor point="LEFT"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Cost" justifyH="RIGHT" inherits="GameFontNormalSmall">
+					<Anchors>
+						<Anchor point="RIGHT"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
 
 	<ItemButton name="ForeverTBDReagentsButtonTemplate" mixin="ForeverTBDProfessionsButtonMixin" virtual="true">
 		<Size x="39" y="39" />

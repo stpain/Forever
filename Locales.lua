@@ -34,6 +34,10 @@ locales.enUS = {
         [0.4] = {
             "Added guild chat nickname setting."
         },
+        [0.5] = {
+            "Added Auctionator panel to profession recipe.",
+            "Fixed bug with Journal entries and negative copper values."
+        },
     },
     
     --config display text and _TT (tooltip text)

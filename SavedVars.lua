@@ -105,7 +105,7 @@ function SavedVars:Init(reset)
 
     self:LoadCharacters();
 
-    addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnInitialized);
+    addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnInitialized, reset);
 end
 
 function SavedVars:RunUpdate(version)

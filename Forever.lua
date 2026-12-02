@@ -371,7 +371,7 @@ function ForeverTBDMixin:SavedVars_OnConfigChanged(key, value)
 
 end
 
-function ForeverTBDMixin:SavedVars_OnInitialized()
+function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
 
     self:CreateMinimapButton();
     self:CreateOptions();
@@ -386,7 +386,9 @@ function ForeverTBDMixin:SavedVars_OnInitialized()
             return string.format("[%s] %s", identity.value, text);
         end
     end
-    lcf.RegisterTransform(PrependGuildNickname)
+    if (isReset ~= true) then
+        lcf.RegisterTransform(PrependGuildNickname)
+    end
 
     local unit = "player";
 
@@ -739,6 +741,14 @@ function ForeverTBDMixin:ADDON_LOADED(...)
     local name = ...;
     if (name == "Blizzard_Professions") then
         self:SetupProfessionHooks();
+    end
+
+    if (name == "Auctionator") then
+        --if Auctionator then
+            Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
+                addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
+            end)
+        --end
     end
 end
 

@@ -3,6 +3,9 @@
 local addonName, addon = ...;
 
 addon.Callbacks = {
+
+    Auction_OnDbUpdate = "AUCTION_DB_UPDATE",
+
     SavedVars_OnInitialized = "SAVED_VARS_INIT",
     SavedVars_OnDataChanged = "SAVED_VARS_DATA_CHANGED",
     SavedVars_OnConfigChanged = "SAVED_VARS_CONFIG_CHANGED",

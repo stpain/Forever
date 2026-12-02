@@ -133,7 +133,8 @@
         "HUD_EDIT_MODE_BAGS_LABEL",
         "TOTAL",
         "ChatFrameUtil",
-        "FlagsUtil"
+        "FlagsUtil",
+        "AuctionHouseFrame"
     ],
     "Lua.diagnostics.disable": [
         "assign-type-mismatch"

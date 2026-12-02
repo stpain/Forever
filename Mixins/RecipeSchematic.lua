@@ -63,8 +63,8 @@ function ForeverTBDProfessionsButtonMixin:SetReagent(reagent, count)
 	else
 		local itemID = reagent.itemID;
         if itemID then
-            local item = Item:CreateFromItemID(itemID);
-            item:ContinueOnItemLoad(function()
+            --local item = Item:CreateFromItemID(itemID);
+            --item:ContinueOnItemLoad(function()
                 self:SetItem(itemID);
                 local name, quality = self:GetItemInfo()
                 self.Name:SetText(name)
@@ -97,9 +97,10 @@ function ForeverTBDProfessionsButtonMixin:SetReagent(reagent, count)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
                     GameTooltip:SetItemByID(itemID);
                     GameTooltip:Show();
-                end)
-
             end)
+
+
+            --end)
             --DevTools_Dump({self:GetItemInfo()})
 		end
 	end
@@ -118,6 +119,127 @@ function ForeverTBDRecipeSchematicMixin:OnLoad()
     self.OutputIcon.CircleMask:SetPoint("BOTTOMRIGHT", 1, -1);
     NineSliceUtil.ApplyLayout(self.Tooltip, NineSliceLayouts.TooltipDefaultDarkLayout);
     self.OutputIcon.Icon:SetSize(48, 48)
+
+    self.AuctionPanel.IncludeInventory.Text:SetText("Include Inventory?")
+    self.AuctionPanel.IncludeInventory:SetScript("OnClick", function()
+        self:UpdateAuctionHouseData();
+    end)
+
+        --[[
+    if Auctionator then
+        Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
+            if self.selectedRecipe then
+                self:UpdateAuctionatorPanel(self.selectedRecipe)
+            end
+        end)
+    end
+
+    if AuctionFrame:IsVisible() then
+        Auctionator.API.v1.MultiSearch(addonName, auctionatorSerachTerms)
+    end
+
+    local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(addonName, itemID) or 0;
+    ]]
+
+    self.AuctionPanel.NumberToCraft:SetScript("OnTextChanged", function(eb)
+        if (eb:GetText() == "") then
+            return;
+        end
+        self:UpdateAuctionHouseData();
+    end)
+    
+    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Auction_OnDbUpdate, self.UpdateAuctionHouseData, self)
+
+end
+
+local function ReagentRowResetter(_, f)
+    f.Name:SetText("");
+    f.Cost:SetText("");
+    f:Hide();
+    f:ClearAllPoints();
+end
+local ReagentRowsPool = CreateFramePool("Frame", UIParent, "ForeverTBDAuctionPanelReagentRow", ReagentRowResetter)--ForeverTBDAuctionPanelReagentRow
+function ForeverTBDRecipeSchematicMixin:UpdateAuctionHouseData()
+    if Auctionator == nil then
+        self.AuctionPanel:Hide()
+        return
+    end
+
+    local numToCraft = tonumber(self.AuctionPanel.NumberToCraft:GetText())
+
+    local includeInventory = self.AuctionPanel.IncludeInventory:GetChecked();
+
+    ReagentRowsPool:ReleaseAll();
+
+    self.AuctionPanel.shoppingList = {};
+
+    local lastRow;
+    local totalCost = 0;
+    for _, reagent in ipairs(self.auctionData) do
+        local numReq = (numToCraft * reagent.numRequired)
+        local reagentCost;
+        if (includeInventory == true) then
+            local invCount = C_Item.GetItemCount(reagent.itemID, true);
+            numReq = (numReq - invCount);
+            reagentCost = (reagent.costEach * numReq);
+            if reagentCost < 0 then
+                reagentCost = 0;
+            end
+        else
+            reagentCost = (reagent.costEach * reagent.numRequired * numToCraft);
+        end
+        
+        -- using a new table here as a shoppign list, thinking maybe a popout window for reagent tracking/lists etc
+        -- otherwise this is kinda pointless
+        table.insert(self.AuctionPanel.shoppingList, {
+            name = reagent.searchTerm,
+            quantity = numReq,
+        })
+
+        totalCost = totalCost + reagentCost;
+        local f = ReagentRowsPool:Acquire();
+        f:SetParent(self.AuctionPanel);
+        f.Name:SetText(reagent.searchTerm);
+        f.Cost:SetText("|cffffffff" .. C_CurrencyInfo.GetCoinTextureString(reagentCost));
+
+        if (lastRow == nil) then
+            f:SetPoint("TOPLEFT", self.AuctionPanel, "TOPLEFT", 10, -46);
+            self.AuctionPanel.ReagentListHeader:ClearAllPoints();
+            self.AuctionPanel.ReagentListHeader:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 0)
+            self.AuctionPanel.ReagentListHeader:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 0)
+            lastRow = f;
+        else
+            f:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, 0);
+            lastRow = f;
+        end
+
+        f:Show();
+    end
+    
+    self.AuctionPanel.ReagentListFooter:ClearAllPoints();
+    self.AuctionPanel.ReagentListFooter:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, 0)
+    self.AuctionPanel.ReagentListFooter:SetPoint("TOPRIGHT", lastRow, "BOTTOMRIGHT", 0, 0)
+
+    local totalRow = ReagentRowsPool:Acquire();
+    totalRow.Name:SetText(TOTAL);
+    totalRow.Cost:SetText("|cffffffff"..C_CurrencyInfo.GetCoinTextureString(totalCost));
+    totalRow:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, -1);
+    totalRow:SetParent(self.AuctionPanel);
+    totalRow:Show();
+
+    self.AuctionPanel.SearchAuctionHouse:SetScript("OnClick", function()
+        if AuctionHouseFrame and AuctionHouseFrame:IsVisible() then
+            local items = {}
+            for _, info in ipairs(self.AuctionPanel.shoppingList) do
+                if (info.quantity > 0) then
+                    table.insert(items, info.name);
+                end
+            end
+            Auctionator.API.v1.MultiSearch(addonName, items)
+        end
+    end)
+
+    self.AuctionPanel:Show()
 end
 
 function ForeverTBDRecipeSchematicMixin:OnShow()
@@ -130,6 +252,7 @@ local Resetter = function(_, button)
     button:ClearAllPoints();
     button:Hide();
     button:SetScript("OnEnter", nil);
+    button:SetScript("OnClick", nil);
 end
 
 local ReagentButtonPool = CreateFramePool("ItemButton", UIParent, "ForeverTBDReagentsButtonTemplate", Resetter);
@@ -189,6 +312,8 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
         return;
     end
 
+    self.AuctionPanel.NumberToCraft:SetText(1);
+
     self.OutputIcon:Show();
     self.OutputText:Show();
     self.ReagentsContainer:Show();
@@ -227,6 +352,8 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
 
     --DevTools_Dump({schematic})
 
+    self.auctionData = {};
+
     local lastButton;
     local height = 1;
     if schematic and schematic.reagentSlotSchematics then
@@ -234,20 +361,43 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
             local numRequired = reagent.quantityRequired;
             local itemID = reagent.reagents[1].itemID;
 
-            local button = ReagentButtonPool:Acquire();
-            button:SetParent(self.ReagentsContainer);
-            button:SetReagent({itemID=itemID,}, numRequired);
+            local item = Item:CreateFromItemID(itemID);
+            item:ContinueOnItemLoad(function()
+                local button = ReagentButtonPool:Acquire();
+                button:SetParent(self.ReagentsContainer);
+                button:SetReagent({itemID=itemID,}, numRequired);
 
-            if (lastButton == nil) then
-                button:SetPoint("TOPLEFT");
-                lastButton = button;
-            else
-                button:SetPoint("TOPLEFT", lastButton, "BOTTOMLEFT", 0, -3);
-                lastButton = button;
-            end
+                button:SetScript("OnClick", function()
+                    if IsShiftKeyDown() then
+                        HandleModifiedItemClick(item:GetItemLink())
+                    end
+                end)
 
-            height = height + button:GetHeight() + 3;
-            button:Show();
+                --ask AH prices
+                if Auctionator then
+                    local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(addonName, itemID) or 0;
+                    local itemName = item:GetItemName();
+                    table.insert(self.auctionData, {
+                        itemID = itemID,
+                        numRequired = numRequired,
+                        costEach = ahPrice,
+                        searchTerm = itemName,
+                    })
+                end
+
+                if (lastButton == nil) then
+                    button:SetPoint("TOPLEFT");
+                    lastButton = button;
+                else
+                    button:SetPoint("TOPLEFT", lastButton, "BOTTOMLEFT", 0, -3);
+                    lastButton = button;
+                end
+
+                height = height + button:GetHeight() + 3;
+                button:Show();
+
+                self:UpdateAuctionHouseData()
+            end)
         end
 
         self.ReagentsContainer:SetSize(320, height) --maybe make this wider
@@ -265,4 +415,6 @@ function ForeverTBDRecipeSchematicMixin:ClearRecipe()
     self.ReagentsContainer:Hide();
     self.Tooltip:Hide()
     self.Description:Hide();
+
+    self.auctionData = nil;
 end
