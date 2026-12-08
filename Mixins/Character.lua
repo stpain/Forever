@@ -146,8 +146,28 @@ function Character:SetLoginTime(time)
     end
 end
 
+function Character:CalculateRestedXP()
+    local isRested = self:GetResting();
+    local xp, maxXP = self:GetXP();
+    local logoutTime = self:GetLogoutTime();
+
+    if logoutTime == 0 then
+        return self:GetExhaustion();
+    end
+
+    local elapsed = math.max(0, GetServerTime() - logoutTime);
+    local interval = isRested and 28800 or 115200;
+
+    local restedXP = (elapsed / interval) * (maxXP * 0.05);
+
+    local previousExhaustionXP = self:GetExhaustion();
+    restedXP = restedXP + previousExhaustionXP;
+
+    return math.floor(math.min(restedXP, maxXP * 1.5));
+end
+
 function Character:GetLogoutTime()
-    return self.data.logoutTime;
+    return self.data.logoutTime or 0;
 end
 
 function Character:SetLogoutTime(time)
@@ -258,6 +278,14 @@ end
 
 function Character:GetXP()
     return self.data.xp, self.data.xpMax;
+end
+
+function Character:SetExhaustion(exhaustion)
+    self.data.exhaustion = exhaustion;
+end
+
+function Character:GetExhaustion()
+    return self.data.exhaustion or 0;
 end
 
 function Character:SetHome(home)

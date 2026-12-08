@@ -43,6 +43,17 @@ function addon.Api.OpenTo(tabID)
     end
 end
 
+function addon.Api.IsInGuild(unit)
+    local guildName, guildRankName, guildRankIndex, realm = GetGuildInfo(unit)
+    if (unit == "player") then
+        if IsInGuild() then
+            return guildName and true
+        end
+    else
+        return guildName and true
+    end
+end
+
 function addon.Api.GetLocation(formatCoords)
     local mapID = C_Map.GetBestMapForUnit("player");
     if (mapID) then

@@ -19,6 +19,8 @@ local Defaults = {
 
 local DefaultsToDelete = {
     "journal",
+    "searchData",
+    "lastSpellSearchIndex",
 }
 
 local DefaultConfigOptions = {
@@ -104,6 +106,8 @@ function SavedVars:Init(reset)
     end
 
     self:LoadCharacters();
+
+    --self:BuildProfessionRecipeSearchData()
 
     addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnInitialized, reset);
 end
@@ -249,7 +253,63 @@ function SavedVars:ResetTable(tableName, newTable, isCharacter)
 end
 
 
+function SavedVars:BuildProfessionRecipeSearchData()
+    if self.db and self.db.searchData then
 
+        local spells = {};
+
+        for professionID, data in pairs(addon.ProfessionData) do
+            for categoryID, info in pairs(data.categories) do
+                for _, recipe in ipairs(info.recipes) do
+                    table.insert(spells, recipe.recipeID);
+                    --print(professionID, categoryID, recipe.recipeID)
+                end
+            end
+        end
+
+        table.sort(spells);
+
+        local f = CreateFrame("Frame");
+
+        --set this at 5 to push through first update
+        f.elapsed = 5;
+
+        local function GetSpellName(spellID)
+            local spell = Spell:CreateFromSpellID(spellID);
+            spell:ContinueOnSpellLoad(function ()
+                local spellName = spell:GetSpellName();
+                self.db.searchData[spellID] = spellName;
+                self.db.lastSpellSearchIndex = self.db.lastSpellSearchIndex + 1;
+                f.waiting = false;
+            end)
+        end
+
+        local function QueryNextSpell()
+            local nextSpellID = spells[self.db.lastSpellSearchIndex];
+            f.waiting = true;
+            GetSpellName(nextSpellID);
+        end
+
+
+        f:SetScript("OnUpdate", function(_, elapsed)
+            
+            if (f.waiting == true) then
+                return;
+            end
+
+            f.elapsed = f.elapsed + elapsed;
+
+            if (f.elapsed < 5) then
+                return;
+            end
+
+            QueryNextSpell()
+            f.elapsed = 0;
+
+        end)
+
+    end
+end
 
 
 --function SavedVars:UpdateProfessionRecipes(recipeIDs, recipeData)
@@ -325,6 +385,17 @@ function SavedVars:FindRecipeByID(recipeID)
             end
         end
     end
+end
+
+function SavedVars:SearchRecipesByName(term)
+    term = strlower(term);
+    local ret = {};
+    for recipeID, name in pairs(addon.RecipeSearchData) do
+        if name:find(term, nil, true) then
+            table.insert(ret, recipeID);
+        end
+    end
+    return ret;
 end
 
 function SavedVars:FindRecipeByName(name, returnOnlyRecipeIDs)

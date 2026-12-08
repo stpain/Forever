@@ -19,7 +19,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 <Anchors>
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownSelectProfession" x="10" y="0"/>
                 </Anchors>
-                <Size x="145" y="26"/>
+                <Size x="115" y="26"/>
                 <Layers>
                     <Layer level="OVERLAY">
                         <FontString parentKey="Label" text="SEARCH" inherits="GameFontNormal">
@@ -32,27 +32,26 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </Layers>
             </EditBox>
 
-            <!--Middle section character list-->
-            <Frame parentKey="CharacterTreeScrollBox" inherits="WowScrollBoxList">
+            <Frame parentKey="RecipeListScrollBox" inherits="WowScrollBoxList">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="0" y="-35"/>
                     <Anchor point="BOTTOMLEFT" x="0" y="5"/>
                 </Anchors>
-                <Size x="285"/>
+                <Size x="250"/>
             </Frame>
 
             <EventFrame parentKey="CharacterTreeScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
                 <Anchors>
-                    <Anchor point="TOPLEFT" relativeKey="$parent.CharacterTreeScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
-                    <Anchor point="BOTTOMLEFT" relativeKey="$parent.CharacterTreeScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.RecipeListScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
+                    <Anchor point="BOTTOMLEFT" relativeKey="$parent.RecipeListScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
                 </Anchors>
             </EventFrame>
 
             <!--Right side recipe schematic-->
             <Frame parentKey="SchematicForm" inherits="ForeverTBDRecipeSchematicTemplate">
                 <Anchors>
-                    <Anchor point="TOPLEFT" relativeKey="$parent.CharacterTreeScrollBox" relativePoint="TOPRIGHT" x="25" y="32"/>
-                    <Anchor point="BOTTOMLEFT" relativeKey="$parent.CharacterTreeScrollBox" relativePoint="BOTTOMRIGHT" x="25" y="-2"/>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.RecipeListScrollBox" relativePoint="TOPRIGHT" x="25" y="32"/>
+                    <Anchor point="BOTTOMLEFT" relativeKey="$parent.RecipeListScrollBox" relativePoint="BOTTOMRIGHT" x="25" y="-2"/>
                     <Anchor point="RIGHT" x="-2"/>
                 </Anchors>
             </Frame>
@@ -122,5 +121,72 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
             <OnLeave method="OnLeave"/>
         </Scripts>
     </Button>
+
+
+
+	<Button name="ProfessionsGuildCrafterButtonTemplate" mixin="ProfessionsGuildCrafterButtonMixin" virtual="true">
+		<Size x="400" y="16"/>
+		<ButtonText parentKey="Text">
+			<Size x="0" y="16"/>
+			<Anchors>
+				<Anchor point="LEFT" x="4" y="0"/>
+			</Anchors>
+		</ButtonText>
+		<NormalFont style="GameFontHighlightLeft"/>
+		<HighlightFont style="GameFontHighlightLeft"/>
+		<DisabledFont style="GameFontDisableLeft"/>
+		<HighlightTexture file="Interface\FriendsFrame\UI-FriendsFrame-HighlightBar-Blue" setAllPoints="true" alphaMode="ADD"/>
+	</Button>
+
+	<Frame name="ProfessionsGuildListingTemplate" inherits="TranslucentFrameTemplate" mixin="ForeverTBDProfessionsGuildListingMixin" virtual="true">
+		<Size x="260" y="353"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Title" inherits="GameFontNormal">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="18" y="-18"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="Container" inherits="TooltipBackdropTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="14" y="-37"/>
+					<Anchor point="TOPRIGHT" x="-14" y="-36"/>
+					<Anchor point="BOTTOM" x="0" y="14"/>
+				</Anchors>
+				<KeyValues>
+					<KeyValue key="backdropColor" value="BLACK_FONT_COLOR" type="global"/>
+					<KeyValue key="backdropColorAlpha" value="0.9" type="number"/>
+				</KeyValues>
+				<Frames>
+					<Frame parentKey="ScrollBox" inherits="WowScrollBoxList" frameStrata="HIGH">
+						<Size x="215" y="293" />
+						<Anchors>
+							<Anchor point="TOPLEFT" x="0" y="-5" />
+						</Anchors>
+					</Frame>
+					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="3" y="3"/>
+							<Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="3" y="-3"/>
+						</Anchors>
+					</EventFrame>
+					<Frame parentKey="Spinner" inherits="SpinnerTemplate">
+						<Size x="30" y="30"/>
+						<Anchors>
+							<Anchor point="CENTER" x="-5" />
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnEvent method="OnEvent" />
+			<OnShow method="OnShow" />
+		</Scripts>
+	</Frame>
 
 </Ui>

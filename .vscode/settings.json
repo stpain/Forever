@@ -134,7 +134,10 @@
         "TOTAL",
         "ChatFrameUtil",
         "FlagsUtil",
-        "AuctionHouseFrame"
+        "AuctionHouseFrame",
+        "GUILD_CRAFTERS",
+        "DressUpItemLink",
+        "PRFOESSIONS_INVALID_ORDER_TARGET"
     ],
     "Lua.diagnostics.disable": [
         "assign-type-mismatch"

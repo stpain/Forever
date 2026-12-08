@@ -4,10 +4,10 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
     <Frame name="ForeverTBDRecipeSchematicTemplate" mixin="ForeverTBDRecipeSchematicMixin" virtual="true">
 
         <Frames>
-            <Button parentKey="OutputIcon" inherits="CircularGiantItemButtonTemplate">
+            <Button parentKey="OutputIcon" inherits="CircularGiantItemButtonTemplate" hidden="true">
                 <Size x="47" y="47"/>
                 <Anchors>
-                    <Anchor point="TOPLEFT" x="28" y="-33"/>
+                    <Anchor point="TOPLEFT" x="28" y="-29"/>
                 </Anchors>
                 <Scripts>
                     <OnLeave>
@@ -16,26 +16,165 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </Scripts>
             </Button>
 
-            <Frame parentKey="ReagentsContainer">
+			<Button parentKey="ShowReagents" inherits="UIPanelButtonTemplate" text="BAG_FILTER_REAGENTS" hidden="true">
                 <Anchors>
-                    <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="BOTTOMLEFT" x="0" y="-70"/>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="BOTTOMLEFT" x="0" y="-48"/>
                 </Anchors>
+				<Size x="122" y="22"/>
+			</Button>
+
+			<Button parentKey="GuildCrafters" inherits="UIPanelButtonTemplate" text="GUILD_CRAFTERS" hidden="true">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.ShowReagents" relativePoint="RIGHT" x="5" y="0"/>
+                </Anchors>
+				<Size x="122" y="22"/>
+			</Button>
+
+			<Button parentKey="MyCrafters" inherits="UIPanelButtonTemplate" text="My Crafters" hidden="true">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.GuildCrafters" relativePoint="RIGHT" x="5" y="0"/>
+                </Anchors>
+				<Size x="122" y="22"/>
+			</Button>
+
+            <Frame parentKey="ReagentsContainer" hidden="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="BOTTOMLEFT" x="-8" y="-73"/>
+                </Anchors>
+				<Size x="404" y="368"/>
                 <Layers>
-                    <Layer level="BACKGROUND">
-                        <FontString parentKey="Label" inherits="GameFontNormalSmall" justifyH="LEFT" text="BAG_FILTER_REAGENTS">
-                            <Size x="180" y="20"/>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="ReagentHeader" inherits="GameFontNormal" justifyH="LEFT" text="AUCTION_HOUSE_HEADER_ITEM">
+                            <Size x="202" y="20"/>
                             <Anchors>
-                                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" y="10"/>
+                                <Anchor point="TOPLEFT" x="0" y="0"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="TotalHeader" inherits="GameFontNormal" justifyH="LEFT" text="TOTAL">
+                            <Size x="40" y="20"/>
+                            <Anchors>
+                                <Anchor point="LEFT" relativeKey="$parent.ReagentHeader" relativePoint="RIGHT" x="0" y="0"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="RequiredHeader" inherits="GameFontNormal" justifyH="LEFT" text="NARRATION_STATUS_REQUIRED">
+                            <Size x="90" y="20"/>
+                            <Anchors>
+                                <Anchor point="LEFT" relativeKey="$parent.TotalHeader" relativePoint="RIGHT" x="0" y="0"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="CostHeader" inherits="GameFontNormal" justifyH="RIGHT" text="COSTS_LABEL">
+                            <Size x="62" y="20"/>
+                            <Anchors>
+                                <Anchor point="LEFT" relativeKey="$parent.RequiredHeader" relativePoint="RIGHT" x="0" y="0"/>
+                            </Anchors>
+                        </FontString>
+
+						<FontString parentKey="TotalCostLabel" inherits="GameFontNormal" justifyH="LEFT" text="TOTAL">
+                            <Size x="202" y="20"/>
+                        </FontString>
+						<FontString parentKey="TotalCostGold" inherits="GameFontNormal" justifyH="RIGHT" text="TOTAL">
+                            <Size x="202" y="20"/>
+                            <Anchors>
+                                <Anchor point="LEFT" relativeKey="$parent.TotalCostLabel" relativePoint="RIGHT" x="0" y="0"/>
+                            </Anchors>
+                        </FontString>
+						<FontString parentKey="NumToCraft" inherits="GameFontNormal" justifyH="LEFT" text="Number to craft">
+                            <Size x="120" y="20"/>
+                            <Anchors>
+                                <Anchor point="BOTTOMLEFT" x="0" y="0"/>
                             </Anchors>
                         </FontString>
                     </Layer>
+
+					<Layer level="ARTWORK">
+						<Texture parentKey="ReagentListHeader" file="Interface/Buttons/WHITE8x8"> 
+							<Size y="1"/>
+							<Gradient orientation="HORIZONTAL">
+								<MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+								<MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+							</Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="0" y="-20"/>
+                                <Anchor point="TOPRIGHT" x="0" y="-20"/>
+                            </Anchors>
+						</Texture>
+						<Texture parentKey="ReagentListFooter" file="Interface/Buttons/WHITE8x8"> 
+							<Size x="404" y="1"/>
+							<Gradient orientation="HORIZONTAL">
+								<MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+								<MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+							</Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="0" y="-20"/>
+                            </Anchors>
+						</Texture>
+					</Layer>
+
                 </Layers>
+
+				<Frames>
+					<EditBox parentKey="NumberToCraft" inherits="InputBoxTemplate" autoFocus="false" numeric="true">
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.NumToCraft" relativePoint="RIGHT" x="0" y="0"/>
+						</Anchors>
+						<Size x="30" y="22"/>
+					</EditBox>
+
+					<Button parentKey="SearchAuctionHouse" inherits="UIPanelButtonTemplate" text="Search Auction House">
+						<Anchors>
+							<Anchor point="LEFT" relativeKey="$parent.NumberToCraft" relativePoint="RIGHT" x="20" y="0"/>
+						</Anchors>
+						<Size x="180" y="22"/>
+					</Button>
+				</Frames>
             </Frame>
+
+            <Frame parentKey="CraftersContainer" mixin="ForeverTBDProfessionsGuildListingMixin" hidden="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="BOTTOMLEFT" x="-8" y="-73"/>
+                </Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="BlizzardRestriction" inherits="GameFontNormalLarge" text="Blizzard have restricted or not enabled this functionality, unable to view guild crafters." hidden="true">
+							<Anchors>
+								<Anchor point="CENTER"/>
+							</Anchors>
+							<Size x="200" y="200"/>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Size x="404" y="368"/>
+				<Frames>
+					<Frame parentKey="ScrollBox" inherits="WowScrollBoxList" frameStrata="HIGH">
+						<Size x="372" y="293" />
+						<Anchors>
+							<Anchor point="TOPLEFT" x="2" y="-5" />
+						</Anchors>
+					</Frame>
+					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="3" y="3"/>
+							<Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="3" y="-3"/>
+						</Anchors>
+					</EventFrame>
+					<Frame parentKey="Spinner" inherits="SpinnerTemplate">
+						<Size x="30" y="30"/>
+						<Anchors>
+							<Anchor point="CENTER" x="-5" />
+						</Anchors>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnLoad method="OnLoad"/>
+					<OnEvent method="OnEvent" />
+					<OnShow method="OnShow" />
+				</Scripts>
+			</Frame>
 
             <GameTooltip name="ForeverTBDRecipeTooltipEmbedded" parentKey="Tooltip" inherits="GameTooltipTemplate">
                 <Anchors>
                     <!-- <Anchor point="TOPLEFT" relativeKey="$parent.OutputIcon" relativePoint="TOPRIGHT" x="300" y="0"/> -->
-                    <Anchor point="TOPRIGHT" x="-20" y="-24"/>
+                    <Anchor point="TOPRIGHT" x="-16" y="-20"/>
                 </Anchors>
                 <KeyValues>
                     <KeyValue key="supportsDataRefresh" value="true" type="boolean"/>
@@ -208,7 +347,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 	</Frame>
 
 	<ItemButton name="ForeverTBDReagentsButtonTemplate" mixin="ForeverTBDProfessionsButtonMixin" virtual="true">
-		<Size x="39" y="39" />
+		<Size x="34" y="34" />
 		<Layers>
 			<!-- <Layer level="BACKGROUND">
 				<Texture parentKey="SlotBackground" atlas="Professions-Slot-bg"/>
@@ -246,24 +385,36 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 				</FontString>
 				<FontString parentKey="Name" inherits="GameFontHighlight_NoShadow" justifyH="LEFT">
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeKey="$parent.Icon" relativePoint="TOPRIGHT" x="5" y="-4" />
-						<Anchor point="BOTTOMLEFT" relativeKey="$parent.Icon" relativePoint="BOTTOMRIGHT" x="5" y="0" />
+						<Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="5" y="0" />
+						<!-- <Anchor point="TOPLEFT" relativeKey="$parent.Icon" relativePoint="TOPRIGHT" x="5" y="0" /> -->
+						<!-- <Anchor point="BOTTOMLEFT" relativeKey="$parent.Icon" relativePoint="BOTTOMRIGHT" x="5" y="0" /> -->
 					</Anchors>
-					<Size x="161"/>
+					<Size x="161" y="34"/>
 				</FontString>
-				<FontString parentKey="InventoryLocation" inherits="GameFontWhite" justifyH="RIGHT">
+				<FontString parentKey="TotalCount" inherits="GameFontWhite" justifyH="CENTER">
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="TOPRIGHT" x="5" y="0" />
-						<Anchor point="BOTTOMLEFT" relativeKey="$parent.Name" relativePoint="BOTTOMRIGHT" x="5" y="4" />
+						<Anchor point="LEFT" relativeKey="$parent.Name" relativePoint="RIGHT" x="0" y="0" />
+						<!-- <Anchor point="TOPLEFT" relativeKey="$parent.InventoryLocation" relativePoint="TOPRIGHT" x="0" y="0" /> -->
+						<!-- <Anchor point="BOTTOMLEFT" relativeKey="$parent.InventoryLocation" relativePoint="BOTTOMRIGHT" x="0" y="0" /> -->
 					</Anchors>
-					<Size x="40"/>
+					<Size x="40" y="34"/>
 				</FontString>
-				<FontString parentKey="InventoryCount" inherits="GameFontWhite" justifyH="RIGHT">
+				<FontString parentKey="RequiredCount" inherits="GameFontWhite" justifyH="CENTER">
 					<Anchors>
-						<Anchor point="TOPLEFT" relativeKey="$parent.InventoryLocation" relativePoint="TOPRIGHT" x="5" y="0" />
-						<Anchor point="BOTTOMLEFT" relativeKey="$parent.InventoryLocation" relativePoint="BOTTOMRIGHT" x="5" y="4" />
+						<Anchor point="LEFT" relativeKey="$parent.TotalCount" relativePoint="RIGHT" x="0" y="0" />
+						<!-- <Anchor point="TOPLEFT" relativeKey="$parent.InventoryLocation" relativePoint="TOPRIGHT" x="0" y="0" /> -->
+						<!-- <Anchor point="BOTTOMLEFT" relativeKey="$parent.InventoryLocation" relativePoint="BOTTOMRIGHT" x="0" y="0" /> -->
 					</Anchors>
-					<Size x="40"/>
+					<Size x="40" y="34"/>
+				</FontString>
+				<FontString parentKey="Cost" inherits="GameFontWhite" justifyH="RIGHT">
+					<!-- <Color color="WHITE_FONT_COLOR"/> -->
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.RequiredCount" relativePoint="RIGHT" x="0" y="0" />
+						<!-- <Anchor point="TOPLEFT" relativeKey="$parent.InventoryLocation" relativePoint="TOPRIGHT" x="0" y="0" /> -->
+						<!-- <Anchor point="BOTTOMLEFT" relativeKey="$parent.InventoryLocation" relativePoint="BOTTOMRIGHT" x="0" y="0" /> -->
+					</Anchors>
+					<Size x="114" y="34"/>
 				</FontString>
 			</Layer>
 		</Layers>

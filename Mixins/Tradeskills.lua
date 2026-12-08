@@ -3,6 +3,7 @@
 local addonName, addon = ...;
 
 local SavedVars = addon.SavedVars;
+local Comms = addon.Comms;
 
 local professions = {
     171,
@@ -57,7 +58,7 @@ end
 
 function ForeverTBDTradeskillsMixin:SetupProfessions()
 
-    local function OnProfessionSearch(searchTerm)
+    local function OnProfessionSearch_OLD(searchTerm)
         self.SchematicForm.Background:SetAtlas("Professions-Recipe-Background")
         local dataProvider = CreateTreeDataProvider();
         local characterNodes = {};
@@ -90,7 +91,55 @@ function ForeverTBDTradeskillsMixin:SetupProfessions()
             end
         end
 
-        self.CharacterTreeScrollBox:SetDataProvider(dataProvider)
+        self.RecipeListScrollBox:SetDataProvider(dataProvider)
+    end
+
+    local function OnProfessionSearch(searchTerm)
+        self.SchematicForm.Background:SetAtlas("Professions-Recipe-Background")
+        local dataProvider = CreateTreeDataProvider();
+
+        local recipeIDs = SavedVars:SearchRecipesByName(searchTerm);
+        local keyedIDs = {}
+        for _, id in ipairs(recipeIDs) do
+            keyedIDs[id] = true
+        end
+
+        local nodes = {}
+
+        for professionID, data in pairs(addon.ProfessionData) do
+            for categoryID, info in pairs(data.categories) do
+                for _, recipe in ipairs(info.recipes) do
+                    if keyedIDs[recipe.recipeID] then
+                        if nodes[professionID] == nil then
+                            nodes[professionID] = dataProvider:Insert({
+                                name = C_TradeSkillUI.GetTradeSkillDisplayName(professionID),
+                                isHeader = true,
+                            })
+                            nodes[professionID]:ToggleCollapsed();
+                        end
+
+                        if nodes[professionID][categoryID] == nil then
+                            nodes[professionID][categoryID] = nodes[professionID]:Insert({
+                                name = addon.ProfessionCategoryNames[categoryID],
+                                isHeader = true,
+                            })
+                            nodes[professionID][categoryID]:ToggleCollapsed();
+                        end
+
+                        nodes[professionID][categoryID]:Insert({
+                            recipe = recipe,
+                            skillLineID = data.skillLineID,
+
+                            --it seems the blizzard function to test if you can view recipes uses the prof ID
+                            professionID = professionID,
+                        })
+                    end
+                end
+            end
+        end
+
+
+        self.RecipeListScrollBox:SetDataProvider(dataProvider)
     end
 
     self.RecipeSearchBox:SetScript("OnTextChanged", function(editBox)
@@ -119,6 +168,49 @@ function ForeverTBDTradeskillsMixin:SetupProfessions()
     end
 
     local function InitRecipeButton(button, elementData)
+        local data = elementData:GetData();
+        local recipe = data.recipe;
+        local skillLineID = data.skillLineID;
+        local professionID = data.professionID;
+
+        --DevTools_Dump({info})
+
+        if (recipe.outputItemID) then
+
+            local item = Item:CreateFromItemID(recipe.outputItemID);
+            item:ContinueOnItemLoad(function()
+                button.Content.Name:SetText(item:GetItemName())
+
+                button:SetScript("OnClick", function()
+                    self.SchematicForm:SetRecipe(professionID, skillLineID, recipe.recipeID, item)
+                end)
+            end)
+
+
+        elseif (recipe.recipeID) then
+
+            local spell = Spell:CreateFromSpellID(recipe.recipeID);
+            spell:ContinueOnSpellLoad(function()
+                button.Content.Name:SetText(spell:GetSpellName())
+
+                button:SetScript("OnClick", function()
+                    self.SchematicForm:SetRecipe(professionID, skillLineID, recipe.recipeID, nil, spell)
+                end)
+            end)
+        end
+
+
+        --button.Content.Name:SetText(button.recipeData.name)
+
+        --since this is borrowed from blizz i need to adjust the anchors
+        button.Content.Name:SetPoint("RIGHT", button.Content, "RIGHT", -4, 0)
+
+        -- button:SetScript("OnClick", function()
+        --     --self.SchematicForm:SetRecipe(button.recipeID, button.recipeData)
+        -- end)
+    end
+
+    local function InitRecipeButton_OLD(button, elementData)
         button.recipeID = elementData:GetData();
         button.recipeData = SavedVars:FindRecipeByID(button.recipeID)
 
@@ -148,11 +240,45 @@ function ForeverTBDTradeskillsMixin:SetupProfessions()
             factory("StatisticsEntryTemplate", InitRecipeButton)
         end
     end)
-    ScrollUtil.InitScrollBoxListWithScrollBar(self.CharacterTreeScrollBox,
-        self.CharacterTreeScrollBar, characterTree);
+    ScrollUtil.InitScrollBoxListWithScrollBar(self.RecipeListScrollBox, self.CharacterTreeScrollBar, characterTree);
 
 
     local function OnProfessionSelected(profID)
+
+        self.SchematicForm.Background:SetAtlas(professionsBackgrounds[profID])
+        local dataProvider = CreateTreeDataProvider();
+
+        local data = addon.ProfessionData[profID]
+
+        --DevTools_Dump({data})
+
+        for categoryID, info in pairs(data.categories) do
+            local categoryName = addon.ProfessionCategoryNames[categoryID];
+
+            local categoryNode = dataProvider:Insert({
+                name = categoryName,
+                isHeader = true,
+            })
+
+            --lets go reverse
+            --for _, recipeData in ipairs(info.recipes) do
+            for i = #info.recipes, 1, -1 do
+                categoryNode:Insert({
+                    recipe = info.recipes[i],
+                    skillLineID = data.skillLineID,
+
+                    --it seems the blizzard function to test if you can view recipes uses the prof ID
+                    professionID = profID,
+                });
+            end
+            
+            categoryNode:ToggleCollapsed();
+        end
+
+        self.RecipeListScrollBox:SetDataProvider(dataProvider)
+    end
+
+    local function OnProfessionSelected_OLD(profID)
         self.SchematicForm.Background:SetAtlas(professionsBackgrounds[profID])
         local dataProvider = CreateTreeDataProvider();
 
@@ -208,7 +334,7 @@ function ForeverTBDTradeskillsMixin:SetupProfessions()
             end
         end
 
-        self.CharacterTreeScrollBox:SetDataProvider(dataProvider)
+        self.RecipeListScrollBox:SetDataProvider(dataProvider)
     end
 
     self.DropdownSelectProfession.OpenMenu:SetScript("OnClick", function()
@@ -417,4 +543,210 @@ function ForeverTBDDE_SecureMacroButtonMixin:Init(elementData)
 ]], "Disenchant", elementData.bagID, elementData.slotID) --will need to localize the spell name
     self:SetAttribute("type1", "macro")
     self:SetAttribute("macrotext1", macro)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ProfessionsGuildCrafterButtonMixin = {};
+
+function ProfessionsGuildCrafterButtonMixin:Init(elementData)
+    self:SetText(elementData.displayName);
+
+    -- only the blizz systems will set .online=true
+    -- addon comms will send pre coloured names
+    if elementData.online then
+        local color = GetClassColorObj(elementData.classFileName) or GRAY_FONT_COLOR;
+        self.Text:SetTextColor(color:GetRGB());
+
+        self:Enable();
+    else
+        self.Text:SetTextColor(GRAY_FONT_COLOR:GetRGB());
+
+        self:Disable();
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+ForeverTBDProfessionsGuildListingMixin = {};
+
+function ForeverTBDProfessionsGuildListingMixin:OnLoad()
+	--self.Title:SetText(GUILD_CRAFTERS);
+
+	local view = CreateScrollBoxListLinearView();
+	view:SetElementInitializer("ProfessionsGuildCrafterButtonTemplate", function(button, elementData)
+		button:Init(elementData);
+		
+        --using addon comms we aren't setting the .fullName key so this is not getting called
+        --potentially an option to consider, would like to see how/if Blizzard handle the game api
+        --to view member recipes
+		button:SetScript("OnClick", function(button, buttonName, down)
+			if elementData.fullName then
+				ChatFrameUtil.SendTell(elementData.fullName);
+			end
+		end);
+	end);
+
+	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view);
+
+	self:RegisterEvent("GUILD_RECIPE_KNOWN_BY_MEMBERS");
+
+    Comms:RegisterHandler("QueryGuildMemberRecipe", function(payload, sender, distribution)
+
+        --ignore me if sender===me then return
+        if (sender == addon.ActiveCharacter:GetName("chat")) then
+            --return;
+        end
+
+        local faction = addon.ActiveCharacter:GetFaction();
+
+        --this will be received by guild members who will check their characters and return data
+        local ret = {}
+        for _, character in ipairs(addon.Characters) do
+            if character:HasRecipe(payload.recipeID) and (character:GetFaction() == faction) then
+                table.insert(ret, character:GetName("colourized"));
+            end
+        end
+
+        --if we have data return to sender
+        if (#ret > 0) then
+            Comms:SendWhisperMessage("GuildMemberRecipeQueryReturn", ret, sender);
+        end
+
+    end)
+
+    Comms:RegisterHandler("GuildMemberRecipeQueryReturn", function(payload, sender, distribution)
+        --print("Got guild member returns");
+        --DevTools_Dump({sender = sender, payload = payload});
+        self:UpdateGuildCrafters(payload, sender);
+    end)
+end
+
+function ForeverTBDProfessionsGuildListingMixin:OnShow()
+
+    --[[
+        until blizzard enables or fixes or confirms isnt going to happen this is on hold
+    ]]
+    -- QueryGuildRecipes()
+    -- if CanViewGuildRecipes(recipeSchematic.professionID) then
+    --     ViewGuildRecipes(recipeSchematic.skillLineID)
+    --     self:ShowGuildRecipe(recipeSchematic.skillLineID, recipeSchematic.recipeID)
+    --     --self:ShowGuildRecipe(recipeSchematic.skillLineID, recipeSchematic.recipeID)
+    --     self.BlizzardRestriction:Hide();
+    -- else
+    --     self.ScrollBox:SetDataProvider(CreateDataProvider());
+    --     self.BlizzardRestriction:Show();
+    --     self.Spinner:Hide();
+    -- end
+
+
+    self.ScrollBox:SetDataProvider(CreateDataProvider());
+    self.BlizzardRestriction:Show();
+    self.Spinner:Hide();
+end
+
+function ForeverTBDProfessionsGuildListingMixin:OnEvent(event, ...)
+    if event == "GUILD_RECIPE_KNOWN_BY_MEMBERS" then
+		if self:IsVisible() and self.waitingOnData then
+			local skillLineID, recipeID, numMembers = GetGuildRecipeInfoPostQuery();
+			if self.skillLineID == skillLineID and self.recipeID == recipeID then
+				self.waitingOnData = nil;
+				self:Refresh();
+			end
+		end
+	end
+end
+
+function ForeverTBDProfessionsGuildListingMixin:Clear()
+	self.skillLineID = nil;
+	self.recipeID = nil;
+	self.waitingOnData = nil;
+    self.ScrollBox:SetDataProvider(CreateDataProvider());
+	--self:Hide();
+end
+
+function ForeverTBDProfessionsGuildListingMixin:ShowGuildRecipe(skillLineID, recipeID, recipeLevel)
+	local updatedRecipeID = C_GuildInfo.QueryGuildMembersForRecipe(skillLineID, recipeID, recipeLevel);
+	if updatedRecipeID then
+		self.skillLineID = skillLineID;
+		self.recipeID = updatedRecipeID;
+		self.waitingOnData = true;
+		self:Refresh();
+		self:Show();
+	end
+end
+
+function ForeverTBDProfessionsGuildListingMixin:Refresh()
+	if self.waitingOnData then
+		self.Spinner:Show();
+		self.ScrollBox:SetDataProvider(CreateDataProvider());
+	else
+		self.Spinner:Hide();
+
+		local dataProvider = CreateDataProvider();
+		for index = 1, select(3, GetGuildRecipeInfoPostQuery()) do
+			local displayName, fullName, classFileName, online = GetGuildRecipeMember(index);
+			dataProvider:Insert({displayName = displayName, fullName = fullName, classFileName = classFileName, online = online});
+		end
+
+		self.ScrollBox:SetDataProvider(dataProvider);
+	end
+end
+
+function ForeverTBDProfessionsGuildListingMixin:QueryGuildCrafters()
+    self.BlizzardRestriction:Hide();
+    self.Spinner:Show();
+    local recipeSchematic = self:GetParent();
+    Comms:SendGuildMessage("QueryGuildMemberRecipe", { recipeID = recipeSchematic.recipeID })
+
+    self.guildCraftersDataProvider = CreateDataProvider();
+    self.ScrollBox:SetDataProvider(self.guildCraftersDataProvider);
+end
+
+function ForeverTBDProfessionsGuildListingMixin:UpdateGuildCrafters(members, sender)
+    self.Spinner:Hide();
+    for _, name in ipairs(members) do
+        self.guildCraftersDataProvider:Insert({
+            displayName = string.format("%s (%s)", name, sender),
+            online = false,
+        });
+    end
+end
+
+function ForeverTBDProfessionsGuildListingMixin:LoadMyCrafters()
+    self.BlizzardRestriction:Hide();
+    local recipeSchematic = self:GetParent();
+    local dataProvider = CreateDataProvider();
+    for _, character in ipairs(addon.Characters) do
+        if character:HasRecipe(recipeSchematic.recipeID) then
+            dataProvider:Insert({
+                displayName = character:GetName("colourized"),
+                --fullName = fullName,
+                --classFileName = classFileName,
+                online = false,
+            });
+        end
+    end
+    self.ScrollBox:SetDataProvider(dataProvider);
 end

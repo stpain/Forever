@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Author: TheBoringDad
-## Version: 0.5
+## Version: 0.6
 ## Title: Forever
 ## Notes: Forever, track your characters and more!
 ## SavedVariables: ForeverTBDAccount
@@ -33,10 +33,16 @@ Libs\AceComm-3.0\AceComm-3.0.xml
 Libs\LibSerialize\lib.xml
 Libs\LibChatFilter\lib.xml
 
+Locales\enUS.lua
+Locales\deDE.lua
+
 Locales.lua
 HelpTips.lua
+Comms.lua
 Callbacks.lua
 SavedVars.lua
+
+ProfessionData.lua
 
 Mixins\Buttons.lua
 

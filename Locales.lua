@@ -38,6 +38,17 @@ locales.enUS = {
             "Added Auctionator panel to profession recipe.",
             "Fixed bug with Journal entries and negative copper values."
         },
+        [0.6] = {
+            "Reworked professions, you can now view all recipes on the left menu.",
+            "You can search for guild crafters (requires guild members to have the addon).",
+            "Also you can view your own crafters.",
+            "Removed the Auctionator panel and added costs to the reagent list.",
+            "Added rested XP to character summary XP bar.",
+            "Recipe search functionality working for enUS/enGB and deDE clients at the moment."
+        },
+        [0.7] = {
+            "",
+        },
     },
     
     --config display text and _TT (tooltip text)

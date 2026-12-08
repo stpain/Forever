@@ -3,9 +3,9 @@
 local addonName, addon = ...;
 
 local SavedVars = addon.SavedVars;
-
+local Comms = addon.Comms;
 local ActiveCharacter;
-local CharacterName;
+
 
 
 --should move this later
@@ -200,6 +200,9 @@ local Events = {
     --"UI_INFO_MESSAGE",
     "PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
     "PLAYER_UPDATE_RESTING",
+
+    "PLAYER_LOGOUT",
+    "UPDATE_EXHAUSTION",
 }
 
 
@@ -373,6 +376,21 @@ end
 
 function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
 
+    Comms:Init()
+
+    -- Comms:RegisterHandler("Test", function(payload, sender, distribution)
+    --     print("Comms IN");
+    --     print(sender, distribution);
+    --     print("===== payload =====")
+    --     DevTools_Dump(payload);
+    -- end)
+
+    -- C_Timer.After(5, function()
+    --     Comms:SendWhisperMessage("Test", {
+    --         foo = "bar",
+    --     }, "Luna Thistlebrew")
+    -- end)
+
     self:CreateMinimapButton();
     self:CreateOptions();
 
@@ -388,6 +406,14 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
     end
     if (isReset ~= true) then
         lcf.RegisterTransform(PrependGuildNickname)
+
+        if DevTool and DevTool.AddData then
+            DevTool:AddData(ForeverTBDAccount, addonName .. "Account")
+            DevTool:AddData(ForeverTBDCharacter, addonName .. "Character")
+
+            -- local profData = C_EncodingUtil.DeserializeJSON(addon.ProfessionJSON);
+            -- DevTool:AddData(profData, "ProfessionData")
+        end
     end
 
     local unit = "player";
@@ -402,11 +428,11 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
     local isNew = false;
     if (ActiveCharacter == nil) then
         ActiveCharacter = SavedVars:NewCharacter();
+        ActiveCharacter:SetName(name);
         isNew = true;
     end
 
-    ActiveCharacter:SetName(name);
-    CharacterName = ActiveCharacter:GetName("chat");
+    addon.ActiveCharacter = ActiveCharacter;
 
     --the player might have deleted the character and reused the name
     --set the class and race IDs to be safe
@@ -434,13 +460,13 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
     UpdateLevel(UnitLevel("player"));
     UpdateProfessions();
 
-    if (ActiveCharacter ~= nil) then
-        local loginTime = ActiveCharacter:GetLoginTime();
-        if (loginTime == nil) then
-            local loginTime = time();
-            ActiveCharacter:SetLoginTime(loginTime);
-        end
-    end
+    -- if (ActiveCharacter ~= nil) then
+    --     local loginTime = ActiveCharacter:GetLoginTime();
+    --     if (loginTime == nil) then
+    --         local loginTime = time();
+    --         ActiveCharacter:SetLoginTime(loginTime);
+    --     end
+    -- end
 
     if isNew == true then
         addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnDataChanged);
@@ -744,11 +770,10 @@ function ForeverTBDMixin:ADDON_LOADED(...)
     end
 
     if (name == "Auctionator") then
-        --if Auctionator then
-            Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
-                addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
-            end)
-        --end
+        Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
+            addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
+            print("Auctionator db update event")
+        end)
     end
 end
 
@@ -762,11 +787,15 @@ function ForeverTBDMixin:PLAYER_ENTERING_WORLD(...)
     if (isInitial == true) and (ActiveCharacter ~= nil) then
         local loginTime = time();
         ActiveCharacter:SetLoginTime(loginTime);
+        ActiveCharacter:SetExhaustion(GetXPExhaustion());
+        local isResting = IsResting();
+        ActiveCharacter:SetResting(isResting);
     end
 end
 
 
 --Handle the auto junk vendoring
+local auctionatorRegistered = false;
 function ForeverTBDMixin:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(...)
     local id = ...;
     if (id == 5) and (MerchantSellAllJunkButton:IsVisible()) then
@@ -774,6 +803,13 @@ function ForeverTBDMixin:PLAYER_INTERACTION_MANAGER_FRAME_SHOW(...)
         if (shouldVendorJunk.value == true) then
             C_MerchantFrame.SellAllJunkItems();
         end
+    end
+
+    if (id == 21) and Auctionator and (auctionatorRegistered == false) then
+        Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
+            addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
+            --print("Auctionator db update event")
+        end)
     end
 end
 
@@ -802,15 +838,31 @@ function ForeverTBDMixin:ZONE_CHANGED_NEW_AREA()
     UpdateLocation();
 end
 
+function ForeverTBDMixin:ZONE_CHANGED()
+    UpdateLocation();
+end
+
+function ForeverTBDMixin:PLAYER_LOGOUT()
+    if ActiveCharacter then
+        ActiveCharacter:SetLogoutTime(GetServerTime());
+        -- ActiveCharacter:SetExhaustion(GetXPExhaustion());
+        -- local isResting = IsResting();
+        -- ActiveCharacter:SetResting(isResting);
+    end
+end
+
+function ForeverTBDMixin:UPDATE_EXHAUSTION()
+    if ActiveCharacter then
+        local exhaustion = GetXPExhaustion();
+        ActiveCharacter:SetExhaustion(exhaustion)
+    end
+end
+
 function ForeverTBDMixin:PLAYER_UPDATE_RESTING()
     if ActiveCharacter then
         local isResting = IsResting();
         ActiveCharacter:SetResting(isResting);
     end
-end
-
-function ForeverTBDMixin:ZONE_CHANGED()
-    UpdateLocation();
 end
 
 --[[ end ]]

@@ -47,65 +47,44 @@ function ForeverTBDProfessionsButtonMixin:SetSlotQuality(quality, name)
 end
 
 
-function ForeverTBDProfessionsButtonMixin:SetReagent(reagent, count)
+function ForeverTBDProfessionsButtonMixin:SetReagent(itemID, numRequired, inventoryCount, ahPrice)
 
-    count = count or 1;
+    numRequired = numRequired or 1;
+    self:SetItem(itemID);
+    local name, quality = self:GetItemInfo()
+    self.Name:SetText(name)
+    self:SetSlotQuality(quality, name);
+    
+    local requirdDelta = (numRequired - inventoryCount)
+    if (requirdDelta < 0) then
+        requirdDelta = 0;
+    end
 
-	local currencyID = reagent.currencyID;
-	if currencyID then
-		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyID);
-		if currencyInfo then
-			self.Icon:SetTexture(currencyInfo.iconFileID);
-			self.Icon:Show();
+    
+    local totalString;
+    if (inventoryCount >= requirdDelta) then
+        totalString = GREEN_FONT_COLOR:WrapTextInColorCode(inventoryCount);
+    else
+        totalString = RED_FONT_COLOR:WrapTextInColorCode(inventoryCount);
+    end
 
-			self:SetSlotQuality(currencyInfo.quality);
-		end
-	else
-		local itemID = reagent.itemID;
-        if itemID then
-            --local item = Item:CreateFromItemID(itemID);
-            --item:ContinueOnItemLoad(function()
-                self:SetItem(itemID);
-                local name, quality = self:GetItemInfo()
-                self.Name:SetText(name)
-                self:SetSlotQuality(quality, name);
+    self.TotalCount:SetText(totalString);
 
-                local includeUses, includeReagentBank, includeAccountBank = false, false, false;
+    self.RequiredCount:SetText(requirdDelta)
 
-                local reagentInBags = C_Item.GetItemCount(itemID, false, includeUses, includeReagentBank, includeAccountBank);
-                local reagentTotal = C_Item.GetItemCount(itemID, true, includeUses, includeReagentBank, includeAccountBank);
-                
-                local bagString;
-                if (reagentInBags >= count) then
-                    bagString = GREEN_FONT_COLOR:WrapTextInColorCode(string.format("%d/%d", reagentInBags, count));
-                else
-                    bagString = RED_FONT_COLOR:WrapTextInColorCode(string.format("%d/%d", reagentInBags, count));
-                end
-                
-                local totalString;
-                if (reagentTotal >= count) then
-                    totalString = GREEN_FONT_COLOR:WrapTextInColorCode(string.format("%d/%d", reagentTotal, count));
-                else
-                    totalString = RED_FONT_COLOR:WrapTextInColorCode(string.format("%d/%d", reagentTotal, count));
-                end
-                
-                self.InventoryLocation:SetText(string.format("%s\n%s", HUD_EDIT_MODE_BAGS_LABEL, TOTAL))
-                self.InventoryCount:SetText(string.format("%s\n%s", bagString, totalString));
+    self.Cost:SetText(C_CurrencyInfo.GetCoinTextureString(ahPrice * requirdDelta))
+    
+    -- self.InventoryLocation:SetText(string.format("%s\n%s", HUD_EDIT_MODE_BAGS_LABEL, TOTAL))
+    -- self.InventoryCount:SetText(string.format("%s\n%s", bagString, totalString));
 
-                --i'm sure there is a proper tooltip for itembuttons
-                self:SetScript("OnEnter", function()
-                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-                    GameTooltip:SetItemByID(itemID);
-                    GameTooltip:Show();
-            end)
+    --i'm sure there is a proper tooltip for itembuttons
+    self:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+        GameTooltip:SetItemByID(itemID);
+        GameTooltip:Show();
+    end)
 
-
-            --end)
-            --DevTools_Dump({self:GetItemInfo()})
-		end
-	end
-
-	self:SetItemButtonCount(count);
+	self:SetItemButtonCount(numRequired);
 end
 
 
@@ -120,10 +99,30 @@ function ForeverTBDRecipeSchematicMixin:OnLoad()
     NineSliceUtil.ApplyLayout(self.Tooltip, NineSliceLayouts.TooltipDefaultDarkLayout);
     self.OutputIcon.Icon:SetSize(48, 48)
 
-    self.AuctionPanel.IncludeInventory.Text:SetText("Include Inventory?")
-    self.AuctionPanel.IncludeInventory:SetScript("OnClick", function()
-        self:UpdateAuctionHouseData();
+
+    self.ShowReagents:SetScript("OnClick", function()
+        self.ReagentsContainer:Show()
+        self.CraftersContainer:Hide()
     end)
+    self.GuildCrafters:SetScript("OnClick", function()
+        self.ReagentsContainer:Hide()
+        --self.CraftersContainer:Hide() --trigger the OnShow script
+        self.CraftersContainer:Show()
+        self.CraftersContainer:QueryGuildCrafters() --manual comms option while waiting on any news for proper Blizz api support
+    end)
+    self.MyCrafters:SetScript("OnClick", function()
+        self.ReagentsContainer:Hide()
+        self.CraftersContainer:Show()
+        self.CraftersContainer:LoadMyCrafters()
+    end)
+
+
+
+
+    -- self.AuctionPanel.IncludeInventory.Text:SetText("Include Inventory?")
+    -- self.AuctionPanel.IncludeInventory:SetScript("OnClick", function()
+    --     self:UpdateAuctionHouseData();
+    -- end)
 
         --[[
     if Auctionator then
@@ -141,14 +140,29 @@ function ForeverTBDRecipeSchematicMixin:OnLoad()
     local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(addonName, itemID) or 0;
     ]]
 
-    self.AuctionPanel.NumberToCraft:SetScript("OnTextChanged", function(eb)
+    self.ReagentsContainer.NumberToCraft:SetScript("OnTextChanged", function(eb)
         if (eb:GetText() == "") then
             return;
         end
-        self:UpdateAuctionHouseData();
+        self.numToCraft = tonumber(eb:GetText())
+        self:LoadRecipe();
+    end)
+
+    -- self.AuctionPanel.NumberToCraft:SetScript("OnTextChanged", function(eb)
+    --     if (eb:GetText() == "") then
+    --         return;
+    --     end
+    --     self:UpdateAuctionHouseData();
+    -- end)
+
+    self:RegisterEvent("BAG_UPDATE_DELAYED")
+    self:SetScript("OnEvent", function(_, event, ...)
+        if (event == "BAG_UPDATE_DELAYED") then
+            self:LoadRecipe()
+        end
     end)
     
-    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Auction_OnDbUpdate, self.UpdateAuctionHouseData, self)
+    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Auction_OnDbUpdate, self.Auction_OnDbUpdate, self)
 
 end
 
@@ -164,6 +178,8 @@ function ForeverTBDRecipeSchematicMixin:UpdateAuctionHouseData()
         self.AuctionPanel:Hide()
         return
     end
+
+    if 1 == 1 then return end
 
     local numToCraft = tonumber(self.AuctionPanel.NumberToCraft:GetText())
 
@@ -239,10 +255,17 @@ function ForeverTBDRecipeSchematicMixin:UpdateAuctionHouseData()
         end
     end)
 
-    self.AuctionPanel:Show()
+    --self.AuctionPanel:Show()
+    self.AuctionPanel:Hide()
 end
 
 function ForeverTBDRecipeSchematicMixin:OnShow()
+    --self.ReagentsContainer:Hide();
+    self:LoadRecipe();
+end
+
+function ForeverTBDRecipeSchematicMixin:Auction_OnDbUpdate()
+    --print("Auctionator db update callback call.")
     self:LoadRecipe();
 end
 
@@ -256,7 +279,32 @@ local Resetter = function(_, button)
 end
 
 local ReagentButtonPool = CreateFramePool("ItemButton", UIParent, "ForeverTBDReagentsButtonTemplate", Resetter);
-function ForeverTBDRecipeSchematicMixin:SetRecipe(recipeID, recipeData)
+function ForeverTBDRecipeSchematicMixin:SetRecipe(professionID, skillLineID, recipeID, item, spell)
+    self.recipeID = recipeID;
+    self.item = item;
+    self.spell = spell;
+    self.skillLineID = skillLineID;
+    self.professionID = professionID;
+    self.ReagentsContainer:Show()
+    self.CraftersContainer:Hide()
+    self.numToCraft = 1;
+    local showGuildCrafters = addon.Api.IsInGuild("player");
+    self.GuildCrafters:SetEnabled(showGuildCrafters);
+
+    self.AuctionPanel.NumberToCraft:SetText(1);
+
+    self.OutputIcon:Show();
+    self.OutputText:Show();
+    self.ReagentsContainer:Show();
+    self.Tooltip:Show()
+    self.ShowReagents:Show();
+    self.GuildCrafters:Show();
+    self.MyCrafters:Show();
+
+    self:LoadRecipe();
+end
+
+function ForeverTBDRecipeSchematicMixin:SetRecipe_OLD(recipeID, recipeData)
     self.recipeID = recipeID;
     self.recipeData = recipeData;
     self:LoadRecipe();
@@ -283,7 +331,7 @@ function ForeverTBDRecipeSchematicMixin:UpdateDescription()
 
         if description and description ~= "" then
             self.Description:SetText(description);
-            self.Description:SetWidth(340);
+            self.Description:SetWidth(395);
             --self.Description:SetWidth(self:GetDescriptionWidth());
             self.Description:SetHeight(600);
             self.Description:SetHeight(self.Description:GetStringHeight() + 1);
@@ -305,67 +353,163 @@ end
 
 function ForeverTBDRecipeSchematicMixin:LoadRecipe()
 
-    if self.recipeData == nil then
-        return;
-    end
+    self.Description:SetText("")
+
     if self.recipeID == nil then
         return;
     end
 
-    self.AuctionPanel.NumberToCraft:SetText(1);
+    if (self.item == nil) and (self.spell == nil) then
+        return;
+    end
 
-    self.OutputIcon:Show();
-    self.OutputText:Show();
-    self.ReagentsContainer:Show();
-    self.Tooltip:Show()
     ReagentButtonPool:ReleaseAll();
+
+
+    if self.item then
+
+        if (self.item:GetItemLink() == nil) then
+            return;
+        end
+
+        local quality = self.item:GetItemQuality();
+        self.OutputIcon:SetItemButtonQuality(quality, self.item:GetItemLink());
+        self.OutputIcon.Icon:SetTexture(self.item:GetItemIcon());
+        self.OutputText:SetText(self.item:GetItemName());
+
+        self.OutputIcon:SetScript("OnClick", function()
+            if IsShiftKeyDown() then
+                HandleModifiedItemClick(self.item:GetItemLink())
+            end
+            if IsControlKeyDown() then
+                DressUpItemLink(self.item:GetItemLink())
+            end
+        end)
+
+        self.Tooltip:SetOwner(self, "ANCHOR_PRESERVE");
+        self.Tooltip:SetHyperlink(self.item:GetItemLink());
+        self.Tooltip:Show()
+
+    elseif self.spell then
+
+        self.OutputIcon:SetItemButtonQuality(1)
+        self.OutputIcon.Icon:SetTexture(self.spell:GetSpellTexture());
+        self.OutputText:SetText(self.spell:GetSpellName());
+
+        local description = C_TradeSkillUI.GetRecipeDescription(self.spell:GetSpellID(), {}) --, reagentInfos, self.transaction:GetAllocationItemGUID());
+        -- If an embedded icon is present, substitute a small vertical offset so the icon is centered with the adjacent text.
+        local textureID, height = string.match(description, "|T(%d+):(%d+)|t");
+        if textureID then
+            local size = height or 24;
+            local xOffset, yOffset = 0, 3;
+            description = string.gsub(description, "|T.*|t", CreateSimpleTextureMarkup(textureID, size, size, xOffset, yOffset));
+        end
+
+        if description and description ~= "" then
+            self.Description:SetText(description);
+            self.Description:SetWidth(340);
+            self.Description:SetHeight(600);
+            self.Description:SetHeight(self.Description:GetStringHeight() + 1);
+            self.Description:Show();
+
+        end
+
+        if self.spell:GetSpellTexture() == 135913 then
+            --self.Tooltip:SetSpellByID(spell:GetSpellID())
+            self.Tooltip:Hide();
+        end
+
+    end
+
+
 
     --bit of a guess on this atm
     --local schematic = C_TradeSkillUI.GetRecipeSchematic(recipe.recipeID, false, recipe.maxTrivialLevel);
     local schematic = ProfessionsUtil.GetRecipeSchematic(self.recipeID, false) --, recipe.maxTrivialLevel);
 
-    if self.recipeData.hyperlink then
-        local item = Item:CreateFromItemLink(self.recipeData.hyperlink);
-        item:ContinueOnItemLoad(function()
-            local quality = item:GetItemQuality();
-            self.OutputIcon:SetItemButtonQuality(quality, self.recipeData.hyperlink);
-            self.OutputIcon.Icon:SetTexture(item:GetItemIcon());
-            self.OutputText:SetText(item:GetItemName());
+    -- if self.recipeData.hyperlink then
+    --     local item = Item:CreateFromItemLink(self.recipeData.hyperlink);
+    --     item:ContinueOnItemLoad(function()
+    --         local quality = item:GetItemQuality();
+    --         self.OutputIcon:SetItemButtonQuality(quality, self.recipeData.hyperlink);
+    --         self.OutputIcon.Icon:SetTexture(item:GetItemIcon());
+    --         self.OutputText:SetText(item:GetItemName());
 
-            self.OutputIcon:SetScript("OnClick", function()
+    --         self.OutputIcon:SetScript("OnClick", function()
 
-            end)
+    --         end)
 
-            self.Tooltip:SetOwner(self, "ANCHOR_PRESERVE");
-            self.Tooltip:SetHyperlink(self.recipeData.hyperlink);
-            self.Tooltip:Show()
-        end)
+    --         self.Tooltip:SetOwner(self, "ANCHOR_PRESERVE");
+    --         self.Tooltip:SetHyperlink(self.recipeData.hyperlink);
+    --         self.Tooltip:Show()
+    --     end)
 
-    else
-        --print("Enchants have no hyperlink, grrr");
-        self.OutputIcon:SetItemButtonQuality(1)
-        self.OutputIcon.Icon:SetTexture(self.recipeData.icon);
-        self.OutputText:SetText(self.recipeData.name);
-    end
+    -- else
+    --     --print("Enchants have no hyperlink, grrr");
+    --     self.OutputIcon:SetItemButtonQuality(1)
+    --     self.OutputIcon.Icon:SetTexture(self.recipeData.icon);
+    --     self.OutputText:SetText(self.recipeData.name);
+    -- end
 
-    self:UpdateDescription()
+    --self:UpdateDescription()
 
     --DevTools_Dump({schematic})
 
     self.auctionData = {};
 
+    local function UpdateAuctionatorButton()
+        self.ReagentsContainer.SearchAuctionHouse:SetEnabled(Auctionator ~= nil)
+        self.ReagentsContainer.SearchAuctionHouse:SetScript("OnClick", function()
+            if AuctionHouseFrame and AuctionHouseFrame:IsVisible() then
+                local items = {}
+                for _, info in ipairs(self.auctionData) do
+                    if (info.numRequired > 0) then
+                        table.insert(items, info.searchTerm);
+                    end
+                end
+                Auctionator.API.v1.MultiSearch(addonName, items)
+            end
+        end)
+    end
+
+    local includeUses, includeReagentBank, includeAccountBank = false, false, false;
+    local totalCost = 0;
     local lastButton;
-    local height = 1;
+    --local height = 1;
     if schematic and schematic.reagentSlotSchematics then
         for _, reagent in ipairs(schematic.reagentSlotSchematics) do
-            local numRequired = reagent.quantityRequired;
+            local numRequired = reagent.quantityRequired * self.numToCraft;
             local itemID = reagent.reagents[1].itemID;
+
+            --for i = 1, 2 do
 
             local item = Item:CreateFromItemID(itemID);
             item:ContinueOnItemLoad(function()
                 local button = ReagentButtonPool:Acquire();
                 button:SetParent(self.ReagentsContainer);
-                button:SetReagent({itemID=itemID,}, numRequired);
+
+                local inventoryCount = C_Item.GetItemCount(itemID, true, includeUses, includeReagentBank, includeAccountBank);            local includeUses, includeReagentBank, includeAccountBank = false, false, false;
+
+                local ahPrice = 0;
+                --ask AH prices
+                if Auctionator then
+                    ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(addonName, itemID) or 0;
+                    --print("AH Price from item continue on load", item:GetItemLink(), ahPrice)
+                    local itemName = item:GetItemName();
+                    table.insert(self.auctionData, {
+                        numRequired = numRequired,
+                        searchTerm = itemName,
+                    })
+
+                    local requiredDelta = (numRequired - inventoryCount)
+                    if requiredDelta < 0 then
+                        requiredDelta = 0;
+                    end
+
+                    totalCost = totalCost + (requiredDelta * ahPrice);
+                end
+
+                button:SetReagent(itemID, numRequired, inventoryCount, ahPrice);
 
                 button:SetScript("OnClick", function()
                     if IsShiftKeyDown() then
@@ -373,34 +517,29 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
                     end
                 end)
 
-                --ask AH prices
-                if Auctionator then
-                    local ahPrice = Auctionator.API.v1.GetAuctionPriceByItemID(addonName, itemID) or 0;
-                    local itemName = item:GetItemName();
-                    table.insert(self.auctionData, {
-                        itemID = itemID,
-                        numRequired = numRequired,
-                        costEach = ahPrice,
-                        searchTerm = itemName,
-                    })
-                end
-
                 if (lastButton == nil) then
-                    button:SetPoint("TOPLEFT");
+                    button:SetPoint("TOPLEFT", 0, -23);
                     lastButton = button;
                 else
                     button:SetPoint("TOPLEFT", lastButton, "BOTTOMLEFT", 0, -3);
                     lastButton = button;
                 end
 
-                height = height + button:GetHeight() + 3;
+                --height = height + button:GetHeight() + 3;
                 button:Show();
 
-                self:UpdateAuctionHouseData()
+                self.ReagentsContainer.ReagentListFooter:SetPoint("TOPLEFT", lastButton, "BOTTOMLEFT", 0, -2);
+                self.ReagentsContainer.TotalCostLabel:SetPoint("TOPLEFT", lastButton, "BOTTOMLEFT", 0, -3);
+                self.ReagentsContainer.TotalCostGold:SetText(C_CurrencyInfo.GetCoinTextureString(totalCost))
+
+                UpdateAuctionatorButton()
+                --self:UpdateAuctionHouseData()
             end)
+
+            --end
         end
 
-        self.ReagentsContainer:SetSize(320, height) --maybe make this wider
+        --self.ReagentsContainer:SetSize(320, height) --maybe make this wider
     end
 
 
@@ -413,8 +552,15 @@ function ForeverTBDRecipeSchematicMixin:ClearRecipe()
     self.OutputIcon:Hide();
     self.OutputText:Hide();
     self.ReagentsContainer:Hide();
+    self.ShowReagents:Hide();
+    self.GuildCrafters:Hide();
+    self.MyCrafters:Hide();
     self.Tooltip:Hide()
     self.Description:Hide();
-
+    self.CraftersContainer:Clear();
     self.auctionData = nil;
+    self.item = nil;
+    self.spell = nil;
+    self.skillLineID = nil;
+    self.professionID = nil;
 end

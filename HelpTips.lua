@@ -46,7 +46,7 @@ addon.helptipData = {
 
     [2] = {
         {
-            text = "Select a profession to view your characters recipes.",
+            text = "Select a profession to view recipes.",
             buttonStyle = HelpTip.ButtonStyle.Next,
             targetPoint = HelpTip.Point.TopEdgeCenter,
         },
@@ -56,14 +56,28 @@ addon.helptipData = {
             targetPoint = HelpTip.Point.RightEdgeCenter,
         },
         {
-            text = "Your characters with matching professions or recipes will be listed here. Select a recipe to view its schematic.",
+            text = "Recipes will be listed here. Select a recipe to view its schematic.",
             buttonStyle = HelpTip.ButtonStyle.Next,
             targetPoint = HelpTip.Point.LeftEdgeCenter,
         },
         {
             text = "Recipe schematic information will show here.",
-            buttonStyle = HelpTip.ButtonStyle.Okay,
+            buttonStyle = HelpTip.ButtonStyle.Next,
             targetPoint = HelpTip.Point.TopEdgeCenter,
+        },
+        {
+            text = "If you have the addon |cff66BBFFAuctionator|r you'll see the reagent cost listed here.",
+            buttonStyle = HelpTip.ButtonStyle.Okay,
+            targetPoint = HelpTip.Point.LeftEdgeCenter,
+            offsetY = 35,
+            offsetX = 610,
+        },
+        {
+            text = "You can change the quantity to craft here, the reagent list will update automatically.",
+            buttonStyle = HelpTip.ButtonStyle.Okay,
+            targetPoint = HelpTip.Point.Center,
+            offsetX = -75,
+            offsetY = 20,
         },
     },
 

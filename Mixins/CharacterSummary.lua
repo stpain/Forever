@@ -53,6 +53,17 @@ local function ResetProfessionButton(button)
 end
 
 function ForeverTBDCharacterSummaryCharacterMixin:OnLoad()
+
+    local bar = self.XP.Bar;
+
+    bar.Rested = bar:CreateTexture(nil, "BACKGROUND", nil, 0);
+    bar.Rested:SetPoint("TOPLEFT");
+    bar.Rested:SetPoint("BOTTOMLEFT");
+    bar.Rested:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    bar.Rested:SetVertexColor(0.20, 0.50, 0.45, 1);
+
+    bar:GetStatusBarTexture():SetDrawLayer("BACKGROUND", 1);
+
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Character_OnChanged, self.Character_OnChanged, self);
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnConfigChanged, self.Character_OnChanged, self);
 end
@@ -83,6 +94,8 @@ function ForeverTBDCharacterSummaryCharacterMixin:ClearCharacter()
     self.Login:SetText("");
     self.XP.Bar:SetMinMaxValues(1,100);
     self.XP.Bar:SetValue(0);
+    self.XP.Bar.Rested:SetWidth(0);
+    self.XP.Bar.Rested:Hide();
     self.RaceIcon:SetTexture(nil);
     ResetProfessionButton(self.Profession1Button);
     ResetProfessionButton(self.Profession2Button);
@@ -164,10 +177,26 @@ function ForeverTBDCharacterSummaryCharacterMixin:UpdateCharacter()
         local xp, xpMax, xpPer = self.Character.data.xp, self.Character.data.xpMax, ((self.Character.data.xp/self.Character.data.xpMax) * 100);
         self.XP.Bar:SetMinMaxValues(1,xpMax);
         self.XP.Bar:SetValue(xp);
+        local restedXP = self.Character:CalculateRestedXP();
+
+        if restedXP == 0 then
+            self.XP.Bar.Rested:Hide();
+        else
+
+            --local restedXpPer = (restedXP/xpMax) * 100;
+            local restedWidth = math.min((xp + restedXP) / xpMax, 1) * self.XP:GetWidth();
+            --self.XP.Bar.Label:SetText(string.format("%0.1f %% |cffC4DDFC[%0.1f %%]|r", xpPer, restedXpPer));
+
+            self.XP.Bar.Rested:SetWidth(restedWidth - 3)
+            self.XP.Bar.Rested:Show();
+        end
+
+
         self.XP.Bar.Label:SetText(string.format("%0.1f %%", xpPer));
     else
         self.XP.Bar:SetMinMaxValues(1,100);
         self.XP.Bar:SetValue(0);
+        self.XP.Bar.Rested:Hide();
     end
 
     local raceInfo = C_CreatureInfo.GetRaceInfo(self.Character:GetRaceID());
