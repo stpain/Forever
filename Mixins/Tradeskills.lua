@@ -179,7 +179,14 @@ function ForeverTBDTradeskillsMixin:SetupProfessions()
 
             local item = Item:CreateFromItemID(recipe.outputItemID);
             item:ContinueOnItemLoad(function()
-                button.Content.Name:SetText(item:GetItemName())
+
+                local quality = item:GetItemQualityColor();
+                if quality then
+                    --DevTools_Dump(quality)
+                    button.Content.Name:SetText(quality.hex..item:GetItemName());
+                else
+                    button.Content.Name:SetText(item:GetItemName())
+                end
 
                 button:SetScript("OnClick", function()
                     self.SchematicForm:SetRecipe(professionID, skillLineID, recipe.recipeID, item)

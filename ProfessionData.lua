@@ -1,5 +1,20 @@
 local addonName, addon = ...
 
+addon.ProfessionAtlas = {
+    [171] = "Mobile-Alchemy",
+    [164] = "Mobile-Blacksmithing",
+    [333] = "Mobile-Enchanting",
+    [202] = "Mobile-Enginnering",
+    [165] = "Mobile-Leatherworking",
+    [197] = "Mobile-Tailoring",
+    --185,
+    --356,
+    --129,
+    [182] = "Mobile-Herbalism",
+    [186] = "Mobile-Mining",
+    [393] = "Mobile-Skinning",
+}
+
 addon.ProfessionData = {
     [129] = { -- First Aid
         skillLineID = 2942,
@@ -2453,7 +2468,6 @@ addon.ProfessionData = {
                     {recipeID = 1308183, skillupLow = 205, skillupHigh = 210, outputItemID = 280310, reagentData = {[5507] = 1, [4389] = 1, [4339] = 4}, abilityRowID = 59090}, -- Floppy Goggles
                     {recipeID = 3966, skillupLow = 205, skillupHigh = 225, outputItemID = 4393, reagentData = {[4234] = 6, [3864] = 2}, abilityRowID = 2461}, -- Craftsman's Monocle
                     {recipeID = 12594, skillupLow = 225, skillupHigh = 245, outputItemID = 10500, reagentData = {[4385] = 1, [3864] = 2, [7068] = 2, [4234] = 4}, abilityRowID = 6864}, -- Fire Goggles
-                    {recipeID = 12717, skillupLow = 225, skillupHigh = 245, outputItemID = 10542, reagentData = {[3860] = 8, [3864] = 1, [7067] = 4}, abilityRowID = 6940}, -- Goblin Mining Helmet
                     {recipeID = 12718, skillupLow = 225, skillupHigh = 245, outputItemID = 10543, reagentData = {[3860] = 8, [3864] = 1, [7068] = 4}, abilityRowID = 6943}, -- Goblin Construction Helmet
                     {recipeID = 12897, skillupLow = 230, skillupHigh = 250, outputItemID = 10545, reagentData = {[10500] = 1, [10559] = 1, [10558] = 2, [8151] = 2, [4234] = 2}, abilityRowID = 7064}, -- Gnomish Goggles
                     {recipeID = 12607, skillupLow = 240, skillupHigh = 260, outputItemID = 10501, reagentData = {[4304] = 4, [7909] = 2, [10592] = 1}, abilityRowID = 6870}, -- Catseye Ultra Goggles
@@ -2466,17 +2480,18 @@ addon.ProfessionData = {
                     {recipeID = 19794, skillupLow = 290, skillupHigh = 310, outputItemID = 15999, reagentData = {[10502] = 1, [7910] = 4, [12810] = 2, [14047] = 8}, abilityRowID = 11233}, -- Spellpower Goggles Xtreme Plus
                     {recipeID = 19825, skillupLow = 310, skillupHigh = 330, outputItemID = 16008, reagentData = {[10500] = 1, [12364] = 2, [12810] = 4}, abilityRowID = 11243}, -- Master Engineer's Goggles
                     {recipeID = 24356, skillupLow = 320, skillupHigh = 340, outputItemID = 19999, reagentData = {[19726] = 4, [19774] = 5, [16006] = 2, [12804] = 8, [12810] = 4}, abilityRowID = 12890}, -- Bloodvine Goggles
-                    {recipeID = 24357, skillupLow = 320, skillupHigh = 340, outputItemID = 19998, reagentData = {[19726] = 5, [19774] = 5, [16006] = 1, [12804] = 8, [12810] = 4}, abilityRowID = 12891}, -- Bloodvine Lens
                 },
             },
             [2523] = { -- Leather Headgear
                 recipes = {
-                    {recipeID = 1308184, skillupLow = 205, skillupHigh = 210, outputItemID = 280311, reagentData = {[5507] = 1, [4389] = 1, [4234] = 8}, abilityRowID = 59091}, -- Bent Goggles
+                    { recipeID = 1308184, skillupLow = 205, skillupHigh = 210, outputItemID = 280311, reagentData = { [5507] = 1, [4389] = 1, [4234] = 8 }, abilityRowID = 59091 }, -- Bent Goggles
+                    {recipeID = 24357, skillupLow = 320, skillupHigh = 340, outputItemID = 19998, reagentData = {[19726] = 5, [19774] = 5, [16006] = 1, [12804] = 8, [12810] = 4}, abilityRowID = 12891}, -- Bloodvine Lens
                 },
             },
             [2524] = { -- Mail Headgear
                 recipes = {
-                    {recipeID = 1308185, skillupLow = 205, skillupHigh = 210, outputItemID = 280312, reagentData = {[5507] = 1, [4389] = 1, [4234] = 8}, abilityRowID = 59092}, -- Stuckbutton Goggles
+                    { recipeID = 1308185, skillupLow = 205, skillupHigh = 210, outputItemID = 280312, reagentData = { [5507] = 1, [4389] = 1, [4234] = 8 }, abilityRowID = 59092 }, -- Stuckbutton Goggles
+                    {recipeID = 12717, skillupLow = 225, skillupHigh = 245, outputItemID = 10542, reagentData = {[3860] = 8, [3864] = 1, [7067] = 4}, abilityRowID = 6940}, -- Goblin Mining Helmet
                 },
             },
             [2525] = { -- Plate Headgear

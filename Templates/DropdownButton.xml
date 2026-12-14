@@ -105,7 +105,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 		</Scripts> -->
 	</Button>
 
-    <CheckButton name="ForeverTBDCheckButton" inherits="ChatConfigCheckButtonTemplate" virtual="true">
+    <CheckButton name="ForeverTBDCheckButton" virtual="true">
         <Layers>
             <Layer level="OVERLAY">
                 <FontString parentKey="Text" inherits="GameFontNormal">
@@ -115,5 +115,10 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </FontString>
             </Layer>
         </Layers>
+        <Size x="30" y="29"/>
+		<NormalTexture atlas="checkbox-minimal" useAtlasSize="true"/>
+		<PushedTexture atlas="checkbox-minimal" useAtlasSize="true"/>
+		<CheckedTexture atlas="checkmark-minimal" useAtlasSize="true"/>
+		<DisabledCheckedTexture atlas="checkmark-minimal-disabled" useAtlasSize="true"/>
     </CheckButton>
 </Ui>

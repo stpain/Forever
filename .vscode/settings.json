@@ -137,7 +137,9 @@
         "AuctionHouseFrame",
         "GUILD_CRAFTERS",
         "DressUpItemLink",
-        "PRFOESSIONS_INVALID_ORDER_TARGET"
+        "PRFOESSIONS_INVALID_ORDER_TARGET",
+        "SHOW_OFFLINE_MEMBERS",
+        "ItemEventListener"
     ],
     "Lua.diagnostics.disable": [
         "assign-type-mismatch"

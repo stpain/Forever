@@ -178,11 +178,48 @@ local function UpdateLocation()
     end
 end
 
+local function UpdateResting()
+    if (ActiveCharacter ~= nil) then
+        local isResting = IsResting();
+        ActiveCharacter:SetResting(isResting);
+    end
+end
 
+local function UpdateExhaustion()
+    if (ActiveCharacter ~= nil) then
+        local exhaustion = GetXPExhaustion();
+        ActiveCharacter:SetExhaustion(exhaustion)
 
+        local configID = C_Traits.GetConfigIDBySystemID(45);
+        if configID then
+            local nodeInfo = C_Traits.GetNodeInfo(configID, 110301);
+            local rank = nodeInfo and nodeInfo.activeRank or 0;
+            ActiveCharacter:SetWellRestedRank(rank);
+        end
+    end
+end
 
+local function UpdateLogoutTime()
+    if (ActiveCharacter ~= nil) then
+        ActiveCharacter:SetLogoutTime(GetServerTime());
+        -- ActiveCharacter:SetExhaustion(GetXPExhaustion());
+        -- local isResting = IsResting();
+        -- ActiveCharacter:SetResting(isResting);
+    end
+end
 
+local function UpdateAchievements()
+    if (ActiveCharacter ~= nil) then
 
+        for category, idList in pairs(addon.LegacyAchievementIDs) do
+            if category == "Dungeons" then
+
+            else
+
+            end
+        end
+    end
+end
 
 
 local Events = {
@@ -206,6 +243,65 @@ local Events = {
 }
 
 
+local function ModelTest()
+    local scene = CreateFrame(
+        "ModelScene", nil, UIParent, "ModelSceneMixinTemplate"
+    );
+
+    scene:SetSize(400, 500);
+    scene:SetPoint("CENTER");
+    scene:Show();
+
+    scene:TransitionToModelSceneID(596, 1, 1, true);
+
+    local sex = UnitSex("player");
+
+    local races = {
+        { id = 1, file = "Human" },
+        { id = 3, file = "Dwarf" },
+        { id = 4, file = "NightElf" },
+        { id = 7, file = "Gnome" },
+    };
+
+    local actors = {};
+
+    for _, race in ipairs(races) do
+        local actor = scene:CreateActor();
+
+        print(race.file, tostring(actor)) --, actor:GetTag());
+
+        actor:SetModelByUnit(
+            "player", false, false, false, true, false, race.id
+        );
+
+        table.insert(actors, actor);
+    end
+
+    C_Timer.After(1, function()
+        for _, actor in ipairs(actors) do
+            actor:Undress();
+            actor:TryOn("item:16690");
+            actor:SetYaw(math.rad(25));
+            actor:Hide();
+        end
+
+        local index = 1;
+
+        actors[index]:Show();
+
+        C_Timer.NewTicker(3, function()
+            actors[index]:Hide();
+
+            index = (index % #actors) + 1;
+
+            actors[index]:Show();
+
+            print("Showing:", races[index].file);
+        end);
+    end);
+end
+
+
 ForeverTBDMixin = {};
 
 --SendMailNameEditBox
@@ -219,9 +315,43 @@ function ForeverTBDMixin:OnLoad()
                 DevTool:AddData(ForeverTBDCharacter, addonName .. "Character")
             end
             return;
+
+        elseif (msg == "model") then
+            ModelTest();
+            return;
+
+        elseif (msg == "nodes") then
+            -- local configID = C_Traits.GetConfigIDBySystemID(45);
+            -- local configInfo = C_Traits.GetConfigInfo(configID);
+
+            -- for _, treeID in ipairs(configInfo.treeIDs) do
+            --     for _, nodeID in ipairs(C_Traits.GetTreeNodes(treeID)) do
+            --         local nodeInfo = C_Traits.GetNodeInfo(configID, nodeID);
+
+            --         for _, entryID in ipairs(nodeInfo.entryIDs) do
+            --             local entryInfo = C_Traits.GetEntryInfo(configID, entryID);
+            --             local definitionInfo = C_Traits.GetDefinitionInfo(entryInfo.definitionID);
+            --             local name = C_Spell.GetSpellName(definitionInfo.spellID);
+
+            --             if name == "Well Rested" then
+            --                 print("TreeID:", treeID);
+            --                 print("NodeID:", nodeID);
+            --                 print("EntryID:", entryID);
+            --                 print("SpellID:", definitionInfo.spellID);
+            --                 print("Rank:", nodeInfo.activeRank);
+            --             end
+            --         end
+            --     end
+            -- end
+
+            -- local configID = C_Traits.GetConfigIDBySystemID(45);
+            -- local nodeInfo = C_Traits.GetNodeInfo(configID, 110301);
+            -- local rank = nodeInfo and nodeInfo.activeRank or 0;
+            -- print("Well Rested Rank:", rank)
         end
         self:Show();
     end
+
 
     self.HelpTipButton:SetFrameLevel(self.TitleContainer:GetFrameLevel() + 2);
     _G[self:GetName() .. "Portrait"]:SetTexture([[Interface\Addons\Forever\Media\tbd-icon.png]]);
@@ -374,7 +504,7 @@ function ForeverTBDMixin:SavedVars_OnConfigChanged(key, value)
 
 end
 
-function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
+function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
 
     Comms:Init()
 
@@ -430,6 +560,14 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset)
         ActiveCharacter = SavedVars:NewCharacter();
         ActiveCharacter:SetName(name);
         isNew = true;
+    end
+
+    if (isInitial == true) then
+        local loginTime = time();
+        ActiveCharacter:SetLoginTime(loginTime);
+        ActiveCharacter:SetExhaustion(GetXPExhaustion());
+        local isResting = IsResting();
+        ActiveCharacter:SetResting(isResting);
     end
 
     addon.ActiveCharacter = ActiveCharacter;
@@ -769,27 +907,18 @@ function ForeverTBDMixin:ADDON_LOADED(...)
         self:SetupProfessionHooks();
     end
 
-    if (name == "Auctionator") then
-        Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
-            addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
-            print("Auctionator db update event")
-        end)
-    end
+    -- if (name == "Auctionator") then
+    --     Auctionator.API.v1.RegisterForDBUpdate(addonName, function()
+    --         addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Auction_OnDbUpdate)
+    --         print("Auctionator db update event")
+    --     end)
+    -- end
 end
 
 function ForeverTBDMixin:PLAYER_ENTERING_WORLD(...)
     local isInitial, isReload = ...;
-    
     if (isInitial or isReload) then
-        SavedVars:Init(); --force reset for sv updates
-    end
-
-    if (isInitial == true) and (ActiveCharacter ~= nil) then
-        local loginTime = time();
-        ActiveCharacter:SetLoginTime(loginTime);
-        ActiveCharacter:SetExhaustion(GetXPExhaustion());
-        local isResting = IsResting();
-        ActiveCharacter:SetResting(isResting);
+        SavedVars:Init(nil, isInitial);
     end
 end
 
@@ -843,26 +972,15 @@ function ForeverTBDMixin:ZONE_CHANGED()
 end
 
 function ForeverTBDMixin:PLAYER_LOGOUT()
-    if ActiveCharacter then
-        ActiveCharacter:SetLogoutTime(GetServerTime());
-        -- ActiveCharacter:SetExhaustion(GetXPExhaustion());
-        -- local isResting = IsResting();
-        -- ActiveCharacter:SetResting(isResting);
-    end
+    UpdateLogoutTime()
 end
 
 function ForeverTBDMixin:UPDATE_EXHAUSTION()
-    if ActiveCharacter then
-        local exhaustion = GetXPExhaustion();
-        ActiveCharacter:SetExhaustion(exhaustion)
-    end
+    UpdateExhaustion()
 end
 
 function ForeverTBDMixin:PLAYER_UPDATE_RESTING()
-    if ActiveCharacter then
-        local isResting = IsResting();
-        ActiveCharacter:SetResting(isResting);
-    end
+    UpdateResting()
 end
 
 --[[ end ]]

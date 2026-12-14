@@ -264,22 +264,103 @@ function ForeverTBDWhispersMixin:OnEvent(event, ...)
     end
 end
 
-function ForeverTBDWhispersMixin:HandleMessage(sender, recipient, messageText, lineID, timeStamp)
-    local playerLocation = PlayerLocation:CreateFromChatLineID(lineID);
-    if playerLocation then
-        local _, playerClass = C_PlayerInfo.GetClass(playerLocation);
-        if playerClass then
-            table.insert(self.whispers, {
-                sender = sender,
-                recipient = recipient,
-                timeStamp = timeStamp,
+local onHold = {};
+local f = CreateFrame("Frame");
+f.elapsed = 0;
+f:SetScript("OnUpdate", function(_, elapsed)
+    if (f.module == nil) then
+        return;
+    end
+    f.elapsed = (f.elapsed + elapsed);
+    if (f.elapsed > 30) then
+        local isRestricted = C_ChatInfo.InChatMessagingLockdown()
+        if (isRestricted == true) then
+            return;
+        end
+        print("Checking for whispers on hold from addon restrictions.")
+        for uKey, info in pairs(onHold) do
+            local lineID, timeStamp = strsplit(":", uKey);
+            lineID = tonumber(lineID);
+            timeStamp = tonumber(timeStamp);
+            if (lineID and timeStamp) then
+                local playerLocation = PlayerLocation:CreateFromChatLineID(lineID);
+                if playerLocation then
+                    local _, playerClass = C_PlayerInfo.GetClass(playerLocation);
+                    local playerName = C_PlayerInfo.GetName(playerLocation);
+                    if (playerName and playerClass) then
+                        --sender or recipient will be ThisCharacter
+                        --if we know the .sender then playerName is the recipient
+                        --if we know the .recipient then playerName is the sender
+                        if info.recipient then
+                            f.module:HandleMessage(playerName, info.recipient, info.messageText, lineID, timeStamp, playerClass);
+                        elseif info.sender then
+                            f.module:HandleMessage(info.sender, playerName, info.messageText, lineID, timeStamp, playerClass);
+                        end
+                    end
+                end
+            end
+            onHold[uKey] = nil;
+        end
+        f.elapsed = 0;
+    end
+end)
+
+function ForeverTBDWhispersMixin:HandleMessage(sender, recipient, messageText, lineID, timeStamp, playerClass)
+    local isRestricted = addon.Api.CheckChatSecrets()
+    if (isRestricted == true) then
+        f.module = self;
+
+        local uKey = string.format("%d:%d", lineID, timeStamp);
+
+        if issecretvalue(sender) then
+            onHold[uKey] = {
                 messageText = messageText,
-                playerClass = playerClass,
-            })
+                recipient = ThisCharacter,
+            }
+
+        elseif issecretvalue(recipient) then
+            onHold[uKey] = {
+                messageText = messageText,
+                sender = ThisCharacter,
+            }
+        end
+
+        return;
+    end
+
+    -- if issecretvalue(sender) then
+    --     print("sender is secret")
+    --     return;
+    -- end
+    -- if issecretvalue(recipient) then
+    --     print("recipient is secret")
+    --     return;
+    -- end
+
+    if (playerClass) then
+        table.insert(self.whispers, {
+            sender = sender,
+            recipient = recipient,
+            timeStamp = timeStamp,
+            messageText = messageText,
+            playerClass = playerClass,
+        })
+    else
+        local playerLocation = PlayerLocation:CreateFromChatLineID(lineID);
+        if playerLocation then
+            local _, playerClass = C_PlayerInfo.GetClass(playerLocation);
+            if playerClass then
+                table.insert(self.whispers, {
+                    sender = sender,
+                    recipient = recipient,
+                    timeStamp = timeStamp,
+                    messageText = messageText,
+                    playerClass = playerClass,
+                })
+            end
         end
     end
     self:RefreshCharacterList();
-
     if (self.currentChatHistoryRecipient ~= nil) then
         self:LoadChatHistory(self.currentChatHistoryRecipient);
     end
@@ -389,20 +470,22 @@ function ForeverTBDWhispersMixin:RefreshCharacterList()
 
     --if timeSortedCharacterList then
     for _, whisper in ipairs(timeSortedCharacterList) do
-        
-        faction = nil;
 
-        if MyCharacters[whisper.sender] then
-            faction = MyCharacters[whisper.sender].faction;
-            --print("sender", whisper.messageText, faction);
-        elseif MyCharacters[whisper.recipient] then
-            faction = MyCharacters[whisper.recipient].faction;
-            --print("recipient", whisper.messageText, faction);
-        else
-            if (whisper.sender == ThisCharacter) or (whisper.recipient == ThisCharacter) then
-                faction = UnitFactionGroup("player");
+        if whisper.sender and whisper.recipient then
+        
+            faction = nil;
+
+            if MyCharacters[whisper.sender] then
+                faction = MyCharacters[whisper.sender].faction;
+                --print("sender", whisper.messageText, faction);
+            elseif MyCharacters[whisper.recipient] then
+                faction = MyCharacters[whisper.recipient].faction;
+                --print("recipient", whisper.messageText, faction);
+            else
+                if (whisper.sender == ThisCharacter) or (whisper.recipient == ThisCharacter) then
+                    faction = UnitFactionGroup("player");
+                end
             end
-        end
 
             --print(whisper.sender, whisper.recipient)
 
@@ -440,9 +523,9 @@ function ForeverTBDWhispersMixin:RefreshCharacterList()
                 end
             end
         end
-    --end
+    end
 
-    timeSortedCharacterList= nil;
+    timeSortedCharacterList = nil;
 
     self.CharacterScrollBox:SetDataProvider(DataProvider);
 end

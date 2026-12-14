@@ -212,6 +212,15 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
 					<Anchor point="TOPLEFT" relativeKey="$parent.Tab4" relativePoint="BOTTOMLEFT" y="-2"/>
 				</Anchors>
 			</Frame>
+			<Frame parentKey="Tab6" inherits="ForeverTBDSideTabTemplate" parentArray="Tabs" id="6" hidden="false">
+				<KeyValues>
+					<KeyValue key="tooltipText" value="Guild" type="string"/>
+					<KeyValue key="iconAtlas" value="gamepad-radial-icon-group-up" type="string"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Tab5" relativePoint="BOTTOMLEFT" y="-2"/>
+				</Anchors>
+			</Frame>
 
             <Frame parentKey="InsetBorder" inherits="InsetFrameTemplate3" useParentLevel="true">
                 <Anchors>
@@ -329,6 +338,13 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
             </Frame>
 
             <Frame parentKey="Interactions" inherits="ForeverTBDInteractions" parentArray="Views" id="5" hidden="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="5" y="-60"/>
+                    <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
+                </Anchors>
+            </Frame>
+
+            <Frame parentKey="Guild" inherits="ForeverTBDGuild" parentArray="Views" id="6" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>

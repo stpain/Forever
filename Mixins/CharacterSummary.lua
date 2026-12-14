@@ -56,6 +56,16 @@ function ForeverTBDCharacterSummaryCharacterMixin:OnLoad()
 
     local bar = self.XP.Bar;
 
+    -- local fontObject = bar.Label:GetFontObject();
+    -- DevTools_Dump(fontObject)
+    -- bar.Label:ClearAllPoints();
+    -- bar.Label:SetPoint("LEFT", 5, 0);
+    -- bar.Label:SetJustifyH("LEFT");
+
+    bar.RestedLabel = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
+    bar.RestedLabel:SetPoint("RIGHT", -3, 17);
+    bar.RestedLabel:SetJustifyH("RIGHT");
+
     bar.Rested = bar:CreateTexture(nil, "BACKGROUND", nil, 0);
     bar.Rested:SetPoint("TOPLEFT");
     bar.Rested:SetPoint("BOTTOMLEFT");
@@ -183,10 +193,10 @@ function ForeverTBDCharacterSummaryCharacterMixin:UpdateCharacter()
             self.XP.Bar.Rested:Hide();
         else
 
-            --local restedXpPer = (restedXP/xpMax) * 100;
+            local restedXpPer = (restedXP/xpMax) * 100;
             local restedWidth = math.min((xp + restedXP) / xpMax, 1) * self.XP:GetWidth();
             --self.XP.Bar.Label:SetText(string.format("%0.1f %% |cffC4DDFC[%0.1f %%]|r", xpPer, restedXpPer));
-
+            self.XP.Bar.RestedLabel:SetText(string.format("[R %0.1f %%]", restedXpPer))
             self.XP.Bar.Rested:SetWidth(restedWidth - 3)
             self.XP.Bar.Rested:Show();
         end
@@ -287,7 +297,7 @@ function ForeverTBDCharacterSummaryMixin:OnShow()
     --default sorting for now
     if addon.Characters and (#addon.Characters > 0) then
         table.sort(addon.Characters, function(a, b)
-            return a.data.loginTime > b.data.loginTime;
+            return a.data.level > b.data.level;
         end)
         self:LoadCharacterSummaryList()
     end

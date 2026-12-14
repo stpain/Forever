@@ -47,7 +47,13 @@ locales.enUS = {
             "Recipe search functionality working for enUS/enGB and deDE clients at the moment."
         },
         [0.7] = {
-            "",
+            "Coloured recipe names as per output item quality.",
+            "Added right click the output icon to send reagents cost message to your guild.",
+            "Added rested xp % text to character summary.",
+            "Added checks for chat restrictions to fix bugs with whispers in certain game play.",
+            "Whispers should process when safe to do so.",
+            "Added guild tab, shows members their class, level and professions.",
+            "Guild tab also shows guild stats, class/profession charts and members counts.",
         },
     },
     

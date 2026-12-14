@@ -173,91 +173,7 @@ local function ReagentRowResetter(_, f)
     f:ClearAllPoints();
 end
 local ReagentRowsPool = CreateFramePool("Frame", UIParent, "ForeverTBDAuctionPanelReagentRow", ReagentRowResetter)--ForeverTBDAuctionPanelReagentRow
-function ForeverTBDRecipeSchematicMixin:UpdateAuctionHouseData()
-    if Auctionator == nil then
-        self.AuctionPanel:Hide()
-        return
-    end
 
-    if 1 == 1 then return end
-
-    local numToCraft = tonumber(self.AuctionPanel.NumberToCraft:GetText())
-
-    local includeInventory = self.AuctionPanel.IncludeInventory:GetChecked();
-
-    ReagentRowsPool:ReleaseAll();
-
-    self.AuctionPanel.shoppingList = {};
-
-    local lastRow;
-    local totalCost = 0;
-    for _, reagent in ipairs(self.auctionData) do
-        local numReq = (numToCraft * reagent.numRequired)
-        local reagentCost;
-        if (includeInventory == true) then
-            local invCount = C_Item.GetItemCount(reagent.itemID, true);
-            numReq = (numReq - invCount);
-            reagentCost = (reagent.costEach * numReq);
-            if reagentCost < 0 then
-                reagentCost = 0;
-            end
-        else
-            reagentCost = (reagent.costEach * reagent.numRequired * numToCraft);
-        end
-        
-        -- using a new table here as a shoppign list, thinking maybe a popout window for reagent tracking/lists etc
-        -- otherwise this is kinda pointless
-        table.insert(self.AuctionPanel.shoppingList, {
-            name = reagent.searchTerm,
-            quantity = numReq,
-        })
-
-        totalCost = totalCost + reagentCost;
-        local f = ReagentRowsPool:Acquire();
-        f:SetParent(self.AuctionPanel);
-        f.Name:SetText(reagent.searchTerm);
-        f.Cost:SetText("|cffffffff" .. C_CurrencyInfo.GetCoinTextureString(reagentCost));
-
-        if (lastRow == nil) then
-            f:SetPoint("TOPLEFT", self.AuctionPanel, "TOPLEFT", 10, -46);
-            self.AuctionPanel.ReagentListHeader:ClearAllPoints();
-            self.AuctionPanel.ReagentListHeader:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 0)
-            self.AuctionPanel.ReagentListHeader:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 0)
-            lastRow = f;
-        else
-            f:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, 0);
-            lastRow = f;
-        end
-
-        f:Show();
-    end
-    
-    self.AuctionPanel.ReagentListFooter:ClearAllPoints();
-    self.AuctionPanel.ReagentListFooter:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, 0)
-    self.AuctionPanel.ReagentListFooter:SetPoint("TOPRIGHT", lastRow, "BOTTOMRIGHT", 0, 0)
-
-    local totalRow = ReagentRowsPool:Acquire();
-    totalRow.Name:SetText(TOTAL);
-    totalRow.Cost:SetText("|cffffffff"..C_CurrencyInfo.GetCoinTextureString(totalCost));
-    totalRow:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, -1);
-    totalRow:SetParent(self.AuctionPanel);
-    totalRow:Show();
-
-    self.AuctionPanel.SearchAuctionHouse:SetScript("OnClick", function()
-        if AuctionHouseFrame and AuctionHouseFrame:IsVisible() then
-            local items = {}
-            for _, info in ipairs(self.AuctionPanel.shoppingList) do
-                if (info.quantity > 0) then
-                    table.insert(items, info.name);
-                end
-            end
-            Auctionator.API.v1.MultiSearch(addonName, items)
-        end
-    end)
-
-    --self.AuctionPanel:Show()
-    self.AuctionPanel:Hide()
-end
 
 function ForeverTBDRecipeSchematicMixin:OnShow()
     --self.ReagentsContainer:Hide();
@@ -377,12 +293,25 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
         self.OutputIcon.Icon:SetTexture(self.item:GetItemIcon());
         self.OutputText:SetText(self.item:GetItemName());
 
-        self.OutputIcon:SetScript("OnClick", function()
+        self.OutputIcon:SetScript("OnClick", function(_, hwButton)
             if IsShiftKeyDown() then
                 HandleModifiedItemClick(self.item:GetItemLink())
+                return;
             end
             if IsControlKeyDown() then
                 DressUpItemLink(self.item:GetItemLink())
+                return;
+            end
+            if (hwButton == "RightButton") then
+                local totalCost = 0;
+                local costMessage = self.item:GetItemLink()..":";
+                for k, reagent in ipairs(self.auctionData) do
+                    local cost = (reagent.numRequired * reagent.costEach);
+                    costMessage = costMessage .. string.format(" %sx%d,", reagent.itemLink, reagent.numRequired);
+                    totalCost = totalCost + cost;
+                end
+                costMessage = costMessage .. string.format(" Total: %s", addon.Api.FormatMoney(totalCost));
+                C_ChatInfo.SendChatMessage(costMessage, "GUILD");
             end
         end)
 
@@ -499,6 +428,8 @@ function ForeverTBDRecipeSchematicMixin:LoadRecipe()
                     table.insert(self.auctionData, {
                         numRequired = numRequired,
                         searchTerm = itemName,
+                        itemLink = item:GetItemLink(),
+                        costEach = ahPrice,
                     })
 
                     local requiredDelta = (numRequired - inventoryCount)

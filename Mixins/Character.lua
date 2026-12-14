@@ -146,6 +146,21 @@ function Character:SetLoginTime(time)
     end
 end
 
+function Character:SetWellRestedRank(rank)
+    local isNew = false;
+    if (self.data.wellRestedRank ~= rank) then
+        isNew = true;
+    end
+    self.data.wellRestedRank = rank;
+    if (isNew == true) then
+        addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Character_OnChanged);
+    end
+end
+
+function Character:GetWellRestedRank()
+    return self.data.wellRestedRank or 0;
+end
+
 function Character:CalculateRestedXP()
     local isRested = self:GetResting();
     local xp, maxXP = self:GetXP();
@@ -157,8 +172,9 @@ function Character:CalculateRestedXP()
 
     local elapsed = math.max(0, GetServerTime() - logoutTime);
     local interval = isRested and 28800 or 115200;
+    local multiplier = 1 + (self:GetWellRestedRank() * 0.04);
 
-    local restedXP = (elapsed / interval) * (maxXP * 0.05);
+    local restedXP = (elapsed / interval) * (maxXP * 0.05) * multiplier;
 
     local previousExhaustionXP = self:GetExhaustion();
     restedXP = restedXP + previousExhaustionXP;
@@ -182,7 +198,7 @@ function Character:SetLogoutTime(time)
 end
 
 function Character:GetLoginTime()
-    return self.data.loginTime;
+    return self.data.loginTime or 0;
 end
 
 function Character:WipeProfession(slot)

@@ -66,6 +66,13 @@ addon.helptipData = {
             targetPoint = HelpTip.Point.TopEdgeCenter,
         },
         {
+            text = "You can |cff66BBFFRight Click|r to send the reagents costs to the guild chat.",
+            buttonStyle = HelpTip.ButtonStyle.Okay,
+            targetPoint = HelpTip.Point.RightEdgeCenter,
+            offsetY = 180,
+            offsetX = -660,
+        },
+        {
             text = "If you have the addon |cff66BBFFAuctionator|r you'll see the reagent cost listed here.",
             buttonStyle = HelpTip.ButtonStyle.Okay,
             targetPoint = HelpTip.Point.LeftEdgeCenter,

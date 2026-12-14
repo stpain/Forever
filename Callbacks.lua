@@ -36,6 +36,25 @@ addon.SecondsFormatter:Init(1, 1, false, false)
 --move this later
 addon.Api = {}
 
+function addon.Api.FormatMoney(amount)
+    local gold = math.floor(amount / 10000);
+    local silver = math.floor(amount / 100) % 100;
+    local copper = amount % 100;
+    return string.format("%dg%ds%dc", gold, silver, copper);
+end
+
+local lastPrint = time();
+function addon.Api.CheckChatSecrets()
+    local isRestricted = C_ChatInfo.InChatMessagingLockdown()
+    if (isRestricted == true) then
+        if (lastPrint > (time() - 30)) then
+            print(string.format("[%s] warning, secret values in use, some functionality has been paused.", addonName));
+            lastPrint = time()
+        end
+    end
+    return isRestricted;
+end
+
 function addon.Api.OpenTo(tabID)
     if ForeverTBDUI["Tab"..tabID] then
         ForeverTBDUI:OnTabSelected(ForeverTBDUI["Tab" .. tabID]);

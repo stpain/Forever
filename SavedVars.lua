@@ -58,7 +58,7 @@ local CharacterDefaults = {
     journal = {},
 }
 
-function SavedVars:Init(reset)
+function SavedVars:Init(reset, isInitial)
     --ForeverTBDAccount = nil;
     if (reset == true) then
         ForeverTBDAccount = nil;
@@ -109,7 +109,7 @@ function SavedVars:Init(reset)
 
     --self:BuildProfessionRecipeSearchData()
 
-    addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnInitialized, reset);
+    addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnInitialized, reset, isInitial);
 end
 
 function SavedVars:RunUpdate(version)

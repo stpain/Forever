@@ -1,0 +1,200 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+
+
+    <Frame name="ForeverTBDGuildRosterMemberRowTemplate" mixin="ForeverTBDGuildRosterMemberRowMixin" enableMouse="true" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Highlight" hidden="true">
+                    <Color r="0.4" g="0.4" b="0.4" a="0.4"/>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+
+            </Layer>
+            <Layer level="OVERLAY">
+                <FontString parentKey="Name" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+                <FontString parentKey="Level" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+                <FontString parentKey="Zone" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+                <FontString parentKey="Profession1" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+                <FontString parentKey="Profession2" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+                <FontString parentKey="PublicNote" parentArray="Labels" inherits="GameFontNormal" justifyH="LEFT"/>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnEnter method="OnEnter"/>
+            <OnLeave method="OnLeave"/>
+        </Scripts>
+    </Frame>
+
+
+    <Frame name="ForeverTBDGuild" mixin="ForeverTBDGuildRosterMixin" virtual="true">
+        
+        <Frames>
+            <Frame parentKey="GMOT" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT"/>
+                    <Anchor point="TOPRIGHT"/>
+                </Anchors>
+                <Size y="50"/>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="Text" inherits="GameFontGreen" text="GMOT" justifyH="CENTER" justifyV="MIDDLE" wordwrap="true">
+                            <Anchors>
+                                <Anchor point="CENTER"/>
+                            </Anchors>
+                            <Size x="960" y="40"/>
+                        </FontString>
+                    </Layer>
+                </Layers>
+            </Frame>
+
+            <Frame parentKey="Info" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" relativeKey="$parent.GMOT"/>
+                </Anchors>
+                <Size x="280" y="242"/>
+
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="GuildName" inherits="GameFontNormalLarge">
+                            <Anchors>
+                                <Anchor point="TOP" x="0" y="-8"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="TotalMembers" inherits="GameFontWhite" text="FROM_TOTAL">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="18" y="-38"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="OnlineMembers" inherits="GameFontWhite" text="GUILD_MEMBERS_ONLINE_COLON">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="18" y="-58"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="TotalMembersValue" inherits="GameFontNormal" justifyH="RIGHT">
+                            <Anchors>
+                                <Anchor point="TOPRIGHT" x="-18" y="-38"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="OnlineMembersValue" inherits="GameFontNormal" justifyH="RIGHT">
+                            <Anchors>
+                                <Anchor point="TOPRIGHT" x="-18" y="-58"/>
+                            </Anchors>
+                        </FontString>
+                        <!-- <FontString parentKey="MemberLevelCountsLabels" inherits="GameFontWhite" justifyH="LEFT">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="18" y="-58"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="MemberLevelCountsValues" inherits="GameFontNormal" justifyH="RIGHT">
+                            <Anchors>
+                                <Anchor point="TOPRIGHT" x="-18" y="-58"/>
+                            </Anchors>
+                        </FontString> -->
+                    </Layer>
+                </Layers>
+            </Frame>
+
+            <Frame parentKey="Charts" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" relativeKey="$parent.Info"/>
+                </Anchors>
+                <Size x="280" y="242"/>
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="Header" inherits="GameFontNormal">
+                            <Anchors>
+                                <Anchor point="TOP" x="0" y="-8"/>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button parentKey="Options">
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-3" y="-4"/>
+                        </Anchors>
+                        <Size x="32" y="32"/>
+                        <NormalTexture atlas="common-button-square-gray-up"/>
+                        <PushedTexture atlas="common-button-square-gray-down"/>
+                        <HighlightTexture atlas="WoWShare-Highlight">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="5" y="-5"/>
+                                <Anchor point="BOTTOMRIGHT" x="-5" y="5"/>
+                            </Anchors>
+                        </HighlightTexture>
+                            <Layers>
+                            <Layer level="OVERLAY">
+                                <Texture atlas="OptionsIcon-Brown">
+                                    <Anchors>
+                                        <Anchor point="CENTER"/>
+                                    </Anchors>
+                                    <Size x="14" y="14"/>
+                                </Texture>
+                            </Layer>
+                            </Layers>
+                    </Button>
+                </Frames>
+            </Frame>
+
+            <Frame parentKey="Roster" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" relativeKey="$parent.Info"/>
+                    <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" relativeKey="$parent.GMOT"/>
+                    <Anchor point="BOTTOMRIGHT"/>
+                </Anchors>
+
+                <Frames>
+
+                    <Button parentKey="DropdownButtonClass" inherits="ForeverTBDDropdownButtonTemplate">
+                        <KeyValues>
+                            <KeyValue key="defaultText" value="CLASS" type="global"/>
+                        </KeyValues>
+                        <Size x="130" y="28"/>
+                        <Anchors>
+                            <Anchor point="TOPLEFT" x="10" y="-6"/>
+                        </Anchors>
+                    </Button>
+                    <Button parentKey="DropdownButtonProfession" inherits="ForeverTBDDropdownButtonTemplate">
+                        <KeyValues>
+                            <KeyValue key="defaultText" value="PROFESSIONS_BUTTON" type="global"/>
+                        </KeyValues>
+                        <Size x="140" y="28"/>
+                        <Anchors>
+                            <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownButtonClass" x="10" y="0"/>
+                        </Anchors>
+                    </Button>
+
+                    <CheckButton parentKey="ToggleOffline" inherits="ForeverTBDCheckButton">
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-10" y="-4"/>
+                        </Anchors>
+                    </CheckButton>
+
+                    <Frame parentKey="ScrollBox" inherits="WowScrollBoxList" frameStrata="HIGH">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" x="8" y="-36"/>
+                            <Anchor point="BOTTOMRIGHT" x="-25" y="5"/>
+                        </Anchors>
+                    </Frame>
+
+                    <EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
+                            <Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
+                        </Anchors>
+                    </EventFrame>
+                </Frames>
+            </Frame>
+        </Frames>
+
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnShow method="OnShow"/>
+            <OnEvent method="OnEvent"/>
+        </Scripts>
+    </Frame>
+
+</Ui>
