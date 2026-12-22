@@ -7,6 +7,64 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
         </Scripts>
     </Frame>
 
+    <Frame name="ForeverTBDIconTemplate" virtual="true">
+        <Size x="28" y="28"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Icon">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="3" y="-3"/>
+                        <Anchor point="BOTTOMRIGHT" x="-3" y="3"/>
+                    </Anchors>
+                </Texture>
+				<MaskTexture parentKey="IconMask" file="Interface\CharacterFrame\TempPortraitAlphaMask" hWrapMode="CLAMPTOBLACKADDITIVE" vWrapMode="CLAMPTOBLACKADDITIVE" hidden="true">
+					<Size x="28" y="28"/>
+                    <Anchors>
+						<Anchor point="CENTER" relativePoint="CENTER" relativeKey="$parent.Icon"/>
+					</Anchors>
+					<MaskedTextures>
+						<MaskedTexture childKey="Icon"/>
+					</MaskedTextures>
+				</MaskTexture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <!-- <Texture parentKey="Border" atlas="jailerstower-wayfinder-rewardcircle"> -->
+                <!-- <Texture parentKey="Border" atlas="AutoQuest-badgeborder"> -->
+                <Texture parentKey="Border" atlas="Legacy-Tree-Frame-icon-frame-disable">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="-1" y="1"/>
+                        <Anchor point="BOTTOMRIGHT" x="1" y="-1"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLeave>
+                GameTooltip_SetDefaultAnchor(GameTooltip, UIParent);
+            </OnLeave>
+        </Scripts>
+    </Frame>
+
+    <Button name="ForeverTBDDoubleLabelRow" registerForClicks="anyDown" virtual="true">
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString parentKey="LeftText" inherits="GameFontWhite" justifyH="LEFT">
+                    <Anchors>
+                        <Anchor point="LEFT" x="2" y="0"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="RightText" inherits="GameFontNormal" justifyH="RIGHT">
+                    <Anchors>
+                        <Anchor point="RIGHT" x="-2" y="0"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <HighlightTexture setAllPoints="true" alphaMode="ADD">
+            <Color r="1" g="1" b="1" a="0.05"/>
+        </HighlightTexture>
+    </Button>
+
     <Frame name="SuggestedAddonRowTemplate" virtual="true">
         <Size x="500" y="56"/>
         <Layers>
@@ -142,6 +200,13 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
                     </Layers>
             </Button>
 
+            <Button parentKey="BackButton" inherits="UIPanelButtonTemplate" text="BACK" hidden="false">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="60" y="-30" />
+                </Anchors>
+                <Size x="120" y="24"/>
+            </Button>
+
             <Button parentKey="WhatsNewButton" inherits="UIPanelButtonTemplate" text="SPLASH_NEW_HEADER">
                 <Anchors>
                     <Anchor point="RIGHT" relativePoint="LEFT" relativeKey="$parent.Options" x="-5"/>
@@ -229,7 +294,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="OptionsPanel" parentArray="Views" hidden="true">
+            <Frame parentKey="OptionsPanel" name="ForeverTBDOptionsPanel_Name" parentArray="Views" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
@@ -309,42 +374,49 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
                 </Frames> -->
             </Frame>
 
-            <Frame parentKey="CharacterSummary" inherits="ForeverTBDCharacterSummary" parentArray="Views" id="1">
+            <Frame parentKey="CharacterSummary" name="ForeverTBDCharacterSummary_Name" inherits="ForeverTBDCharacterSummary" parentArray="Views" id="1">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="Professions" inherits="ForeverTBDTradeskills" parentArray="Views" id="2" hidden="true">
+            <Frame parentKey="Professions" name="ForeverTBDProfessions_Name" inherits="ForeverTBDTradeskills" parentArray="Views" id="2" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="Whispers" inherits="ForeverTBDWhispers" parentArray="Views" id="3" hidden="true">
+            <Frame parentKey="Whispers" name="ForeverTBDWhispers_Name" inherits="ForeverTBDWhispers" parentArray="Views" id="3" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="Journal" inherits="ForeverTBDJournal" parentArray="Views" id="4" hidden="true">
+            <Frame parentKey="Journal" name="ForeverTBDJournal_Name" inherits="ForeverTBDJournal" parentArray="Views" id="4" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="Interactions" inherits="ForeverTBDInteractions" parentArray="Views" id="5" hidden="true">
+            <Frame parentKey="Interactions" name="ForeverTBDInteractions_Name" inherits="ForeverTBDInteractions" parentArray="Views" id="5" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
                 </Anchors>
             </Frame>
 
-            <Frame parentKey="Guild" inherits="ForeverTBDGuild" parentArray="Views" id="6" hidden="true">
+            <Frame parentKey="Guild" name="ForeverTBDGuild_Name" inherits="ForeverTBDGuild" parentArray="Views" id="6" hidden="true">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="5" y="-60"/>
+                    <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>
+                </Anchors>
+            </Frame>
+
+            <Frame parentKey="CharacterProfile" name="ForeverTBDCharacterProfile_Name" inherits="ForeverTBDCharacterProfile" parentArray="Views" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="5" y="-60"/>
                     <Anchor point="BOTTOMRIGHT" x="-7" y="5"/>

@@ -113,8 +113,17 @@ addon.helptipData = {
     [5] = {
         {
             text = "You can record interactions with other players by right clicking their Unit Frame and selecting 'New Interaction'.\n\nYou can record mulitple interactions for characters and that history will show here.",
-            buttonStyle = HelpTip.ButtonStyle.Next,
+            buttonStyle = HelpTip.ButtonStyle.Okay,
             targetPoint = HelpTip.Point.TopEdgeCenter,
+        },
+    },
+    
+    [6] = {
+        {
+            text = "Click a member to see their profile (requires members to have the addon) only work for online players.",
+            buttonStyle = HelpTip.ButtonStyle.Okay,
+            targetPoint = HelpTip.Point.TopEdgeCenter,
+            offsetY = -20
         },
     }
 }

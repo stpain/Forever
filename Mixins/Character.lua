@@ -2,7 +2,6 @@
 
 local addonName, addon = ...;
 
-
 local Character = {};
 
 function Character:GetName(format)
@@ -28,6 +27,14 @@ function Character:SetName(name)
     if (isNew == true) then
         addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Character_OnChanged);
     end
+end
+
+function Character:SetGuild(guild)
+    self.data.guild = guild;
+end
+
+function Character:GetGuild()
+    return self.data.guild;
 end
 
 function Character:SetResting(isResting)
@@ -334,9 +341,97 @@ function Character:GetLocation()
     return self.data.location;
 end
 
+function Character:SetEquipment(equipment, id)
+    if self.data.equipment == nil then
+        self.data.equipment = {};
+    end
+    self.data.equipment[id] = equipment;
+end
+
+function Character:GetEquipment(id)
+    if self.data.equipment then
+        return self.data.equipment[id] or {};
+    end
+    return {};
+end
+
+function Character:SetTransmog(transmog, id)
+    if self.data.transmog == nil then
+        self.data.transmog = {};
+    end
+    self.data.transmog[id] = transmog;
+end
+
+function Character:GetTransmog(id)
+    if self.data.transmog then
+        return self.data.transmog[id] or {};
+    end
+    return {};
+end
 
 
+--[[
+    Only call this on the ActiveCharacter or logged-in Character
+]]
+function Character:CheckAttunements()
 
+    if not self.data.attunements then
+        self.data.attunements = {};
+    end
+
+    local data = addon.Data.Attunements;
+
+    if (self.data.attunements.onyxia ~= true) then
+        local drakeFireAmuletItemID = 16309;
+        local hasAmulet = C_Item.GetItemCount(drakeFireAmuletItemID, true);
+        if (hasAmulet == 1) then
+            self.data.attunements.onyxia = true;
+        else
+            --loop the quest series to find which step hasn't been completed
+            local faction = self:GetFaction()
+            for _, questID in ipairs(data.Onyxia[faction]) do
+                local isCompleted = C_QuestLog.IsQuestFlaggedCompleted(questID);
+                if (isCompleted == false) then
+                    self.data.attunements.onyxia = questID;
+                end
+            end
+        end
+    end
+
+    local moltenCore = C_QuestLog.IsQuestFlaggedCompleted(data.MoltenCore);
+    self.data.attunements.moltenCore = moltenCore;
+
+    local bwl = C_QuestLog.IsQuestFlaggedCompleted(data.BlackwingLair);
+    self.data.attunements.blackwingLair = bwl;
+
+    --needs a default value
+    self.data.attunements.naxxramas = false;
+    for _, questID in ipairs(data.Naxxramas) do
+        local isComplete = C_QuestLog.IsQuestFlaggedCompleted(questID);
+        if (isComplete == true) then
+            self.data.attunements.naxxramas = true;
+        end
+    end
+
+    for key, itemID in pairs(data.Keys) do
+        local hasItem = C_Item.GetItemCount(itemID);
+        --local keyName = key:gsub("^%u", string.lower)
+        self.data.attunements[key] = (hasItem == 1) and true or false;
+    end
+
+end
+
+function Character:GetAttunements()
+    return self.data.attunements or {};
+end
+
+function Character:SetPvpProgressionInfo(pvpProgressionInfo)
+    self.data.pvpProgressionInfo = pvpProgressionInfo;
+end
+
+function Character:GetPvpProgressionInfo()
+    return self.data.pvpProgressionInfo or {};
+end
 
 
 
@@ -353,3 +448,87 @@ end
 
 
 addon.Character = Character;
+
+
+
+
+
+
+
+
+
+
+local Profile = {}
+
+function Profile:SetName(name)
+    self.data.name = name;
+end
+
+function Profile:GetName(format)
+    if (format == "chat") then
+        local name = string.gsub(self.data.name, "-", " ");
+        return name;
+    elseif (format == "colourized") then
+        local _, class = GetClassInfo(self.data.classID);
+        if class then
+            local name = string.gsub(self.data.name, "-", " ");
+            return RAID_CLASS_COLORS[class]:WrapTextInColorCode(name);
+        end
+    end
+    return self.data.name;
+end
+
+function Profile:SetClass(classID)
+    self.data.classID = classID;
+end
+
+function Profile:GetClass()
+    return self.data.classID;
+end
+
+function Profile:SetRace(raceID)
+    self.data.raceID = raceID;
+end
+
+function Profile:GetRace()
+    return self.data.raceID;
+end
+
+function Profile:SetEquipment(equipment, id)
+    if self.data.equipment == nil then
+        self.data.equipment = {};
+    end
+    self.data.equipment[id] = equipment;
+end
+
+function Profile:GetEquipment(id)
+    return self.data.equipment[id] or {};
+end
+
+function Profile:SetAppearances(appearances, id)
+    if self.data.appearances == nil then
+        self.data.appearances = {};
+    end
+    self.data.appearances[id] = appearances;
+end
+
+function Profile:GetAppearances(id)
+    return self.data.appearances[id] or {};
+end
+
+function Profile:RequestData()
+    
+end
+
+function Profile:SetData(data)
+    self.data = data;
+end
+
+
+
+function Profile:CreateFromData(data)
+    return Mixin({data=data,}, self);
+end
+
+
+addon.Profile = Profile;

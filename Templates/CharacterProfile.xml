@@ -1,0 +1,349 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+
+    <Cooldown name="ForeverTBDRankProgressBarDisplay" reverse="true" hideCountdownNumbers="true" rotation="180" mixin="ForeverTBDRankProgressBarDisplayMixin" virtual="true">
+        <Size x="154" y="154"/>
+        <Layers>
+            <Layer level="BACKGROUND" textureSubLevel="0">
+                <Texture atlas="UI-Character-Info-Honor-Bar-BG-Glow">
+                    <Size x="275" y="295"/>
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="BACKGROUND" textureSubLevel="0">
+                <Texture parentKey="Background">
+                    <Size x="115" y="115"/>
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="BORDER">
+                <Texture parentKey="Bar" atlas="pvpqueue-sidebar-honorbar-background">
+                    <Size x="235" y="209"/>
+                    <Anchors>
+                        <Anchor point="CENTER" x="0" y="-1"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <Texture parentKey="FactionBadge">
+                    <Size x="72" y="84"/>
+                    <Anchors>
+                        <Anchor point="CENTER"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="DropDown" inherits="UIDropDownMenuTemplate" hidden="true"/>
+            <Button parentKey="NextRewardLevel" inherits="PVPHonorRewardTemplate">
+                <KeyValues>
+                    <KeyValue key="smartNavigationIgnored" value="true" type="boolean"/>
+                </KeyValues>
+                <Anchors>
+                    <Anchor point="BOTTOM" x="0" y="-1"/>
+                </Anchors>
+            </Button>
+        </Frames>
+        <SwipeTexture file="Interface\PVPFrame\pvpqueue-sidebar-honorbar-fill"/>
+    </Cooldown>
+
+
+    <Frame name="ForeverTBDCharacterProfile" mixin="ForeverTBDCharacterProfileMixin" virtual="true">
+
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture atlas="completiondialog-dragonflightcampaign-background" alpha="0.4" setAllPoints="true">
+
+                </Texture>
+            </Layer>
+        </Layers>
+
+        <Frames>
+
+            <Frame parentKey="CharacterInfo" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="10" y="-10"/>
+                    <Anchor point="BOTTOMLEFT" x="10" y="10"/>
+                </Anchors>
+                <Size x="300"/>
+
+                <Layers>
+                    <Layer level="OVERLAY">
+                        <FontString parentKey="Name" inherits="GameFontNormalHuge">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="10" y="-10"/>
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="LevelRaceClass" inherits="GameFontNormal">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+                            </Anchors>
+                            <Color color="WHITE_FONT_COLOR"/>
+                        </FontString>
+                        <FontString parentKey="Itemlevel" inherits="GameFontNormal">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativeKey="$parent.LevelRaceClass" relativePoint="BOTTOMLEFT" x="0" y="-5"/>
+                            </Anchors>
+                            <Color color="BLUE_FONT_COLOR"/>
+                        </FontString>
+                        <Texture file="Interface/Buttons/WHITE8x8"> 
+                            <Size x="280" y="1"/>
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+                                <MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativeKey="$parent.Itemlevel" relativePoint="BOTTOMLEFT" x="0" y="-7"/>
+                            </Anchors>
+                        </Texture>
+                        <Texture parentKey="AltsDivider" file="Interface/Buttons/WHITE8x8"> 
+                            <Size x="280" y="1"/>
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+                                <MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativeKey="$parent.Itemlevel" relativePoint="BOTTOMLEFT" x="0" y="-118"/>
+                            </Anchors>
+                        </Texture>
+                        <FontString parentKey="AltsLabel" inherits="GameFontNormal" text="Alts">
+                            <Anchors>
+                                <Anchor point="TOP" relativeKey="$parent.AltsDivider" relativePoint="BOTTOM" x="0" y="-2"/>
+                            </Anchors>
+                            <!-- <Color color="WHITE_FONT_COLOR"/> -->
+                            <Size x="280" y="20"/>
+                        </FontString>
+                        <Texture parentKey="PvpDivider" file="Interface/Buttons/WHITE8x8"> 
+                            <Size x="280" y="1"/>
+                            <Gradient orientation="HORIZONTAL">
+                                <MinColor r="0.5" g="0.5" b="0.5" a="1"/>
+                                <MaxColor r="0.5" g="0.5" b="0.5" a="0"/>
+                            </Gradient>
+                            <Anchors>
+                                <Anchor point="TOPLEFT" relativeKey="$parent.AltsDivider" relativePoint="BOTTOMLEFT" x="0" y="-125"/>
+                            </Anchors>
+                        </Texture>
+                        <FontString parentKey="PvpLabel" inherits="GameFontNormal" text="PvP">
+                            <Anchors>
+                                <Anchor point="TOP" relativeKey="$parent.PvpDivider" relativePoint="BOTTOM" x="0" y="-2"/>
+                            </Anchors>
+                            <!-- <Color color="WHITE_FONT_COLOR"/> -->
+                            <Size x="280" y="20"/>
+                        </FontString>
+                    </Layer>
+                </Layers>
+
+                <Frames>
+                    <Frame parentKey="AltsScrollBox" inherits="WowScrollBoxList">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativeKey="$parent.AltsLabel" relativePoint="BOTTOMLEFT" x="0" y="-3"/>
+                            <Anchor point="BOTTOMRIGHT" x="-24" y="195"/>
+                        </Anchors>
+                    </Frame>
+
+                    <EventFrame parentKey="AltsScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativeKey="$parent.AltsScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
+                            <Anchor point="BOTTOMLEFT" relativeKey="$parent.AltsScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
+                        </Anchors>
+                    </EventFrame>
+
+                    <Cooldown parentKey="RankProgressBarDisplay" inherits="ForeverTBDRankProgressBarDisplay">
+                        <Anchors>
+                            <Anchor point="TOP" relativeKey="$parent.PvpLabel" relativePoint="BOTTOM" x="0" y="2"/>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="OVERLAY">
+                                <FontString parentKey="RankProgressLabel" inherits="GameFontNormal" text="PvP">
+                                    <Anchors>
+                                        <Anchor point="TOP" relativePoint="BOTTOM" x="0" y="-4"/>
+                                    </Anchors>
+                                    <!-- <Color color="WHITE_FONT_COLOR"/> -->
+                                    <Size x="280" y="20"/>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                    </Cooldown>
+
+                    <!-- <Frame parentKey="AttunementsScrollBox" inherits="WowScrollBoxList">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativeKey="$parent.AttunementsLabel" relativePoint="BOTTOMLEFT" x="0" y="-3"/>
+                            <Anchor point="BOTTOMRIGHT" x="-24" y="5"/>
+                        </Anchors>
+                    </Frame>
+
+                    <EventFrame parentKey="AttunementsScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+                        <Anchors>
+                            <Anchor point="TOPLEFT" relativeKey="$parent.AttunementsScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
+                            <Anchor point="BOTTOMLEFT" relativeKey="$parent.AttunementsScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
+                        </Anchors>
+                    </EventFrame> -->
+
+
+                </Frames>
+            </Frame>
+
+            <!-- <Frame parentKey="CharacterAlts" inherits="InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.CharacterInfo" relativePoint="BOTTOMLEFT" x="0" y="-10"/>
+                </Anchors>
+                <Size x="300" y="170"/>
+            </Frame> -->
+
+            <Frame parentKey="EquipmentScrollBox" inherits="WowScrollBoxList">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.CharacterInfo" relativePoint="TOPRIGHT" x="5" y="0"/>
+                    <Anchor point="BOTTOMLEFT" x="210" y="10"/>
+                </Anchors>
+                <Size x="342"/>
+            </Frame>
+
+            <EventFrame parentKey="EquipmentScrollBar" inherits="MinimalScrollBar" frameStrata="HIGH">
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeKey="$parent.EquipmentScrollBox" relativePoint="TOPRIGHT" x="5" y="-5"/>
+                    <Anchor point="BOTTOMLEFT" relativeKey="$parent.EquipmentScrollBox" relativePoint="BOTTOMRIGHT" x="5" y="5"/>
+                </Anchors>
+            </EventFrame>
+
+            <ModelScene parentKey="Model" inherits="ModelSceneMixinTemplate,InsetFrameTemplate3">
+                <Anchors>
+                    <Anchor point="TOPRIGHT" x="-10" y="-10"/>
+                    <Anchor point="BOTTOMRIGHT" x="-10" y="10"/>
+                </Anchors>
+                <Size x="300"/>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture parentKey="Background">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="4" y="-4"/>
+                                <Anchor point="BOTTOMRIGHT" x="-4" y="4"/>
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button parentKey="HelpTipButton">
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-10" y="-10"/>
+                        </Anchors>
+                        <Size x="22" y="22"/>
+                        <NormalTexture atlas="glueannouncementpopup-icon-info"/>
+                        <HighlightTexture atlas="gamepad-actionbar-circleslot-casting"/>
+                        <!-- <Layers>
+                            <Layer level="BACKGROUND" textureSubLevel="-1">
+                                <Texture atlas="UI-HUD-UnitFrame-Target-PortraitOn-Boss-IconRing">
+                                    <Anchors>
+                                        <Anchor point="TOPLEFT" x="-4" y="4"/>
+                                        <Anchor point="BOTTOMRIGHT" x="4" y="-4"/>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers> -->
+                    </Button>
+                </Frames>
+            </ModelScene>
+
+            <CheckButton parentKey="ShowTransmogCheckButton" inherits="ForeverTBDCheckButton" frameLevel="6">
+                <Anchors>
+                    <Anchor point="BOTTOMRIGHT" relativeKey="$parent.Model" relativePoint="BOTTOMRIGHT" x="-4" y="4"/>
+                </Anchors>
+            </CheckButton>
+
+
+
+        </Frames>
+
+
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnEvent method="OnEvent"/>
+            <OnShow method="OnShow"/>
+        </Scripts>
+
+    </Frame>
+
+
+    <Button name="ForeverTBDProfileAltsListTemplate" registerForClicks="anyDown" virtual="true">
+        <HighlightTexture setAllPoints="true" alphaMode="ADD">
+            <Color r="1" g="1" b="1" a="0.05"/>
+        </HighlightTexture>
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString parentKey="Text" inherits="GameFontWhite">
+                    <Anchors>
+                        <Anchor point="LEFT" x="2" y="0"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Button>
+
+    <Button name="ForeverTBDCharacterEquipmentSlotTemplate" mixin="ForeverTBDCharacterEquipmentSlotMixin" virtual="true">
+        <Size x="330" y="36"/>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Background" setAllPoints="true">
+                    <Color r="1" g="1" b="1" a="0.025"/>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <Texture parentKey="ItemIcon">
+                    <Size x="30" y="30"/>
+                    <Anchors>
+                        <Anchor point="LEFT" x="76" y="0"/>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="OVERLAY">
+                <FontString parentKey="SlotName" inherits="GameFontNormalSmall" justifyH="LEFT" wordwrap="true">
+                    <Anchors>
+                        <Anchor point="LEFT" x="2" y="0"/>
+                        <!-- <Anchor point="LEFT" relativeKey="$parent.SlotIcon" relativePoint="RIGHT" x="8"/> -->
+                        <!-- <Anchor point="RIGHT" relativeKey="$parent.ItemIcon" relativePoint="LEFT" x="-8"/> -->
+                    </Anchors>
+                    <Size x="100" y="32"/>
+                </FontString>
+                <Texture parentKey="ItemBorder" file="Interface\Common\WhiteIconFrame" hidden="true">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeKey="$parent.ItemIcon" x="-1" y="1"/>
+                        <Anchor point="BOTTOMRIGHT" relativeKey="$parent.ItemIcon" x="1" y="-1"/>
+                    </Anchors>
+                </Texture>
+                <FontString parentKey="ItemName" inherits="GameFontWhite" justifyH="LEFT" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeKey="$parent.ItemIcon" relativePoint="TOPRIGHT" x="8" y="-2"/>
+                        <Anchor point="RIGHT" x="-4"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="ItemDescription" inherits="GameFontNormalSmall" justifyH="LEFT" wordwrap="false">
+                    <Color color="LIGHTGRAY_FONT_COLOR"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeKey="$parent.ItemName" relativePoint="BOTTOMLEFT" x="0" y="-2"/>
+                        <Anchor point="RIGHT" x="-28"/>
+                    </Anchors>
+                </FontString>
+                <Texture parentKey="Divider">
+                    <Size y="1"/>
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" x="6"/>
+                        <Anchor point="BOTTOMRIGHT" x="-6"/>
+                    </Anchors>
+                    <Color r="1" g="1" b="1" a="0.08"/>
+                </Texture>
+            </Layer>
+        </Layers>
+        <HighlightTexture setAllPoints="true" alphaMode="ADD">
+            <Color r="1" g="1" b="1" a="0.05"/>
+        </HighlightTexture>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnEnter method="OnEnter"/>
+            <OnLeave method="OnLeave"/>
+        </Scripts>
+    </Button>
+
+</Ui>

@@ -2,7 +2,7 @@
 https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
 
 
-    <Frame name="ForeverTBDGuildRosterMemberRowTemplate" mixin="ForeverTBDGuildRosterMemberRowMixin" enableMouse="true" virtual="true">
+    <Button name="ForeverTBDGuildRosterMemberRowTemplate" mixin="ForeverTBDGuildRosterMemberRowMixin" registerForClicks="anyDown" enableMouse="true" virtual="true">
         <Layers>
             <Layer level="BACKGROUND">
                 <Texture parentKey="Highlight" hidden="true">
@@ -25,8 +25,9 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
             <OnLoad method="OnLoad"/>
             <OnEnter method="OnEnter"/>
             <OnLeave method="OnLeave"/>
+            <OnClick method="OnClick"/>
         </Scripts>
-    </Frame>
+    </Button>
 
 
     <Frame name="ForeverTBDGuild" mixin="ForeverTBDGuildRosterMixin" virtual="true">

@@ -52,7 +52,7 @@ end
 ForeverTBDTradeskillsMixin = {}
 
 function ForeverTBDTradeskillsMixin:OnLoad()
-    
+    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Tradeskill_OnProfileRecipesSelected, self.Tradeskill_OnProfileRecipesSelected, self)
     self:SetupProfessions();
 end
 
@@ -374,7 +374,31 @@ function ForeverTBDTradeskillsMixin:GetCharactersForProfession(professionID)
     return t;
 end
 
+function ForeverTBDTradeskillsMixin:Tradeskill_OnProfileRecipesSelected(recipes)
 
+    self.SchematicForm:ClearRecipe();
+
+    local recipeData = addon.Api.GetRecipeData(recipes)
+
+    local profID = recipeData[1].professionID;
+
+    self.SchematicForm.Background:SetAtlas(professionsBackgrounds[profID])
+    local dataProvider = CreateTreeDataProvider();
+
+    for k, v in ipairs(recipeData) do
+        dataProvider:Insert({
+            recipe = v.recipe,
+            skillLineID = v.skillLineID,
+
+            --it seems the blizzard function to test if you can view recipes uses the prof ID
+            professionID = v.profID,
+        });
+    end
+
+    self.RecipeListScrollBox:SetDataProvider(dataProvider)
+
+    addon.Api.OpenTo(2)
+end
 
 
 

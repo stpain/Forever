@@ -15,6 +15,7 @@ local Defaults = {
     minimap = {},
     professionRecipes = {},
     version = 0,
+    profiles = {},
 }
 
 local DefaultsToDelete = {
@@ -126,8 +127,7 @@ function SavedVars:RunUpdate(version)
     end
 
     local configsSetAsSeen = {
-        "addSendMailCharacterListButton",
-        "enableDisenchantingRecipeButton",
+        "guildChatMessageIdentityMessage",
     };
     for _, config in ipairs(configsSetAsSeen) do
         self:SetConfigSeen(config);
@@ -435,6 +435,42 @@ end
 
 
 
+
+function SavedVars:FindProfile(characterName)
+    if self.db and self.db.profiles then
+        local cbor = self.db.profiles[characterName];
+        if cbor then
+            local decoded = C_EncodingUtil.DecodeBase64(cbor)
+            if not decoded then
+                return nil;
+            end
+            local decompressed = C_EncodingUtil.DecompressString(cbor, Enum.CompressionMethod.Deflate)
+            if not decompressed then
+                return nil;
+            end
+            return C_EncodingUtil.DeserializeCBOR(decompressed)
+        end
+    end
+end
+
+function SavedVars:SaveProfile(profile)
+    if profile.name == nil then
+        return;
+    end
+    if self.db and self.db.profiles then
+        local received = time();
+        local identifier = profile.name;
+        profile.received = received;
+        local serialized = C_EncodingUtil.SerializeCBOR(profile)
+        local compressed = C_EncodingUtil.CompressString(serialized, Enum.CompressionMethod.Deflate)
+        if not compressed then
+            return nil
+        end
+        local base64 = C_EncodingUtil.EncodeBase64(compressed);
+        self.db.profiles[identifier] = base64;
+        --print(base64)
+    end
+end
 
 
 

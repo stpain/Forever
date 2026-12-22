@@ -52,6 +52,45 @@ local function ResetProfessionButton(button)
     SetItemButtonCount(button, nil);
 end
 
+local iconSets = {"keysIcons", "attunementIcons", "professionIcons"};
+
+local Keys = {
+    "scarletKey",
+    "workshopKey",
+    "malletOfZulfarrak",
+    "scepterOfCelebras",
+    "shadowforgeKey",
+    "crescentKey",
+    "skeletonKey",
+    "keyToTheCity" ,
+    "sealOfAscension",
+    "broochOfTheWardens",
+}
+
+--[[
+    Keep these 3 tables in sync, or make a proper table of tables
+]]
+local Attunements = {
+    "naxxramas",
+    "blackwingLair" ,
+    "moltenCore",
+    "onyxia",
+}
+local AttunementsIcons = {
+    254094, --kel
+    134154, --nef
+    135790, --rag
+    134153, --ony
+}
+local AttunementsNpcIDs = {
+    15990, --kel
+    11583, --nef
+    11502, --rag
+    10184, --ony
+}
+
+local ProfessionKeys = { "prof1", "prof2", "cooking", "fishing", "firstAid" };
+
 function ForeverTBDCharacterSummaryCharacterMixin:OnLoad()
 
     local bar = self.XP.Bar;
@@ -61,6 +100,120 @@ function ForeverTBDCharacterSummaryCharacterMixin:OnLoad()
     -- bar.Label:ClearAllPoints();
     -- bar.Label:SetPoint("LEFT", 5, 0);
     -- bar.Label:SetJustifyH("LEFT");
+
+    self.keysIcons = {};
+    self.attunementIcons = {};
+    self.professionIcons = {};
+
+    local iconMaxSpace = 380;
+
+    --ForeverTBDCharacterSummaryIconTemplate
+    local lastIcon;
+    local keyIconSize = iconMaxSpace / #Keys;
+    --print(keyIconSize)
+    for _, key in ipairs(Keys) do
+        local icon = CreateFrame("Frame", nil, self, "ForeverTBDIconTemplate");
+        icon:SetSize(keyIconSize, keyIconSize);
+        local itemID = addon.Data.Attunements.Keys[key];
+        
+        icon:SetScript("OnEnter", function ()
+            GameTooltip:SetOwner(icon, "ANCHOR_TOPRIGHT");
+            GameTooltip:SetItemByID(itemID);
+            GameTooltip:Show();
+        end)
+
+        -- local item = Item:CreateFromItemID(itemID);
+        -- item:ContinueOnItemLoad(function()
+        
+        -- end)
+        local texture = select(5, C_Item.GetItemInfoInstant(itemID));
+        icon.Icon:SetTexture(texture);
+        icon.Icon:SetDesaturated(true);
+        if lastIcon == nil then
+            icon:SetPoint("RIGHT", -1, 0);
+            lastIcon = icon;
+        else
+            icon:SetPoint("RIGHT", lastIcon, "LEFT", -2, 0);
+            lastIcon = icon;
+        end
+        icon:Hide();
+        self[key] = icon;
+        table.insert(self.keysIcons, icon);
+    end
+
+    lastIcon = nil;
+    local attunementIconSize = iconMaxSpace / #Attunements;
+    if attunementIconSize > 50 then
+        attunementIconSize = 50;
+    end
+    --print(attunementIconSize)
+    for i, attunement in ipairs(Attunements) do
+        local icon = CreateFrame("Frame", nil, self, "ForeverTBDIconTemplate");
+        icon.Icon:SetTexture(AttunementsIcons[i])
+        icon.Icon:SetDesaturated(true);
+
+        icon:SetSize(attunementIconSize, attunementIconSize)
+
+        local function ShowTooltip()
+            GameTooltip:SetOwner(icon, "ANCHOR_TOPRIGHT");
+            --GameTooltip:SetAchievementByID(AttunementsAchievementIDs[i]);
+            GameTooltip:SetHyperlink("unit:Creature-----" .. AttunementsNpcIDs[i])
+            GameTooltip:Show();
+        end
+        
+        --load the npc's
+        ShowTooltip()
+        GameTooltip_SetDefaultAnchor(GameTooltip, UIParent);
+
+        icon:SetScript("OnEnter", ShowTooltip)
+
+        if lastIcon == nil then
+            icon:SetPoint("RIGHT", -1, 0);
+            lastIcon = icon;
+        else
+            icon:SetPoint("RIGHT", lastIcon, "LEFT", -2, 0);
+            lastIcon = icon;
+        end
+        icon:Hide();
+        self[attunement] = icon;
+        table.insert(self.attunementIcons, icon);
+    end
+
+    lastIcon = nil;
+    local professionIconSize = iconMaxSpace / #ProfessionKeys;
+    if professionIconSize > 36 then
+        professionIconSize = 36;
+    end
+    --print(professionIconSize)
+    for i = #ProfessionKeys, 1, -1 do
+        local icon = CreateFrame("Frame", nil, self, "ForeverTBDIconTemplate");
+        icon.Label = icon:CreateFontString(nil, "OVERLAY", "GameFontWhite");
+        icon.Label:SetPoint("LEFT", icon, "RIGHT", 2, 0);
+        icon:SetSize(professionIconSize, professionIconSize)
+        if lastIcon == nil then
+            icon:SetPoint("RIGHT", -40, 0);
+            lastIcon = icon;
+        else
+            icon:SetPoint("RIGHT", lastIcon, "LEFT", -45, 0);
+            lastIcon = icon;
+        end
+        icon:Hide();
+        self[ProfessionKeys[i]] = icon;
+        table.insert(self.professionIcons, icon);
+    end
+
+    self.ShowIcons = function(_, iconSet)
+        for _, set in ipairs(iconSets) do
+            for _, icon in ipairs(self[set]) do
+                icon:Hide();
+            end
+        end
+        for _, icon in ipairs(self[iconSet]) do
+            icon:Show();
+        end
+    end
+
+    self:ShowIcons("professionIcons")
 
     bar.RestedLabel = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
     bar.RestedLabel:SetPoint("RIGHT", -3, 17);
@@ -76,6 +229,7 @@ function ForeverTBDCharacterSummaryCharacterMixin:OnLoad()
 
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Character_OnChanged, self.Character_OnChanged, self);
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnConfigChanged, self.Character_OnChanged, self);
+    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.CharacterSummary_ToggleIcons, self.ShowIcons, self);
 end
 
 function ForeverTBDCharacterSummaryCharacterMixin:OnClick(...)
@@ -91,6 +245,9 @@ function ForeverTBDCharacterSummaryCharacterMixin:OnClick(...)
                 SavedVars:DeleteCharacter(self.Character:GetName());
             end)
         end)
+
+    elseif (mouseButton == "LeftButton") then
+        addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Character_OnProfileSelected, self.Character:GetName());
     end
 end
 
@@ -124,6 +281,24 @@ function ForeverTBDCharacterSummaryCharacterMixin:UpdateCharacter()
     if (self.Character == nil) then
         self:ClearCharacter();
         return;
+    end
+
+    for key, val in pairs(self.Character:GetAttunements()) do
+        if self[key] then
+            if type(val) == "boolean" then
+                self[key].Icon:SetDesaturated(not val);
+                if val == true then
+                    self[key].Border:SetAtlas("Legacy-Tree-Frame-icon-frame-Green");
+                else
+                    self[key].Border:SetAtlas("Legacy-Tree-Frame-icon-frame-disable");
+                end
+                
+            else
+                --self[key].Icon:SetDesaturated(not val);
+            end
+        else
+
+        end
     end
 
     local shouldShowRestedAnim = SavedVars:GetConfig("displayRestedFlipbook");
@@ -228,6 +403,21 @@ function ForeverTBDCharacterSummaryCharacterMixin:UpdateCharacter()
         self.RaceIcon:SetAtlas(string.format("raceicon128-%s-male", raceInfo.clientFileString:lower()));
     end
 
+    for _, prof in ipairs(ProfessionKeys) do
+        if (self.Character.data[prof] and self.Character.data[prof][2] and self.Character.data[prof][3]) then
+            self[prof].Icon:SetTexture(self.Character.data[prof][2]);
+            self[prof].Label:SetText(self.Character.data[prof][3]);
+            self[prof]:SetScript("OnMouseDown", function()
+                local recipes = self.Character:GetProfessionRecipeIDs(prof);
+                addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Tradeskill_OnProfileRecipesSelected, recipes)
+            end);
+        else
+            self[prof].Icon:SetAtlas("Crosshair_unableQuestturnin_32");
+            self[prof].Label:SetText("");
+            self[prof]:SetScript("OnMouseDown", nil);
+        end
+    end
+
     if (self.Character.data.prof1 and self.Character.data.prof1[2]) then
         SetProfessionButton(self.Profession1Button, self.Character.data.prof1)
     else
@@ -291,6 +481,19 @@ function ForeverTBDCharacterSummaryMixin:OnLoad()
     self:SetupCharacterSummary();
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnInitialized, self.LoadCharacterSummaryList, self);
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnDataChanged, self.LoadCharacterSummaryList, self);
+
+    self.Options:SetScript("OnClick", function()
+        MenuUtil.CreateContextMenu(self.Options, function(_, rootDescription)
+            rootDescription:CreateTitle(OPTIONS);
+            rootDescription:CreateDivider()
+            for _, set in ipairs(iconSets) do
+                local text = string.sub(set, 1, (#set - 5))
+                rootDescription:CreateButton(text, function()
+                    addon.CallbackRegistry:TriggerEvent(addon.Callbacks.CharacterSummary_ToggleIcons, set);
+                end);
+            end
+        end)
+    end)
 end
 
 function ForeverTBDCharacterSummaryMixin:OnShow()
@@ -498,7 +701,7 @@ end
 ---@param filter table? { key=filterKey, func=function, } the filterKey is used to manage adding/updating/removing the filter, the func is passed the Character and should return true for valid matches
 function ForeverTBDCharacterSummaryMixin:LoadCharacterSummaryList(filter)
 
-    if (filter) then
+    if filter and filter.key then
         self.filters[filter.key] = filter.func;
     end
 

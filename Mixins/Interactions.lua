@@ -160,7 +160,7 @@ function InteractionsManagerMixin:SavedVars_OnInitialized()
 
     self:LoadCharacters()
 
-    self:SetScript("OnShow", function()
+    self:HookScript("OnShow", function()
         self:LoadCharacters()
     end)
 end
@@ -353,10 +353,19 @@ end
 function InteractionsManagerMixin:LoadCharacters()
     local DataProvider = CreateDataProvider();
     local characterList = {}
-    for _, interaction in ipairs(self.interactions) do
-        if characterList[interaction.playerInfo] == nil then
-            characterList[interaction.playerInfo] = true;
-            DataProvider:Insert(interaction.playerInfo)
+    -- for _, interaction in ipairs(self.interactions) do
+    --     if characterList[interaction.playerInfo] == nil then
+    --         characterList[interaction.playerInfo] = true;
+    --         DataProvider:Insert(interaction.playerInfo)
+    --     end
+    -- end
+    if #self.interactions > 1 then
+        for i = #self.interactions, 1, -1 do
+            local interaction = self.interactions[i];
+            if interaction and characterList[interaction.playerInfo] == nil then
+                characterList[interaction.playerInfo] = true;
+                DataProvider:Insert(interaction.playerInfo)
+            end
         end
     end
     characterList = nil;

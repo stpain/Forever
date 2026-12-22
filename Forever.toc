@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Author: TheBoringDad
-## Version: 0.7
+## Version: 0.8
 ## Title: Forever
 ## Notes: Forever, track your characters and more!
 ## SavedVariables: ForeverTBDAccount
@@ -41,7 +41,9 @@ HelpTips.lua
 Comms.lua
 Callbacks.lua
 SavedVars.lua
+API.lua
 
+Data.lua
 ProfessionData.lua
 
 Mixins\Buttons.lua
@@ -49,6 +51,7 @@ Mixins\Buttons.lua
 Mixins\Character.lua
 Mixins\Guild.lua
 Mixins\CharacterSummary.lua
+Mixins\CharacterProfile.lua
 Mixins\RecipeSchematic.lua
 Mixins\Whispers.lua
 Mixins\Journal.lua
@@ -60,6 +63,7 @@ Templates\SearchBox.xml
 
 Templates\Guild.xml
 Templates\CharacterSummary.xml
+Templates\CharacterProfile.xml
 Templates\RecipeSchematic.xml
 Templates\Whispers.xml
 Templates\Journal.xml

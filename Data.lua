@@ -1,6 +1,47 @@
 local addonName, addon = ...;
 
-addon.LegacyAchievementIDs = {
+addon.Data = {}
+
+
+addon.Data.Attunements = {
+    Onyxia = {
+        Alliance = {
+            4182, 4183, 4184, 4185, 4186, 4223,
+            4224, 4241, 4242, 4264, 4282, 4322,
+            6402, 6403, 6501, 6502,
+        },
+        Horde = {
+            4903, 4941, 4974, 6566, 6567, 6568,
+            6569, 6570, 6584, 6582, 6583, 6585,
+            6601, 6602,
+        },
+    },
+    
+    MoltenCore = 7848,
+    BlackwingLair = 7761,
+    Naxxramas = {
+        9121,
+        9122,
+        9123,
+    },
+
+    --keys/items
+    --these are used as keys in the Character Mixin so start as lower case
+    Keys = {
+        scarletKey = 7146,
+        workshopKey = 6893,
+        malletOfZulfarrak = 9240,
+        scepterOfCelebras = 17191,
+        shadowforgeKey = 11000,
+        crescentKey = 18249,
+        skeletonKey = 13704,
+        keyToTheCity = 12382,
+        sealOfAscension = 12344,
+        broochOfTheWardens = 277136,
+    },
+}
+
+addon.Data.LegacyAchievementIDs = {
     Classes = {
         61499, 61500, 61501, -- Warrior
         61502, 61503, 61504, -- Druid

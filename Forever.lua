@@ -208,6 +208,16 @@ local function UpdateLogoutTime()
     end
 end
 
+local function UpdateEquipment()
+    if (ActiveCharacter ~= nil) then
+        local equipment = addon.Api.ScanCurrentEquipment("player");
+        local transmog = addon.Api.ScanCurrentTransmog()
+
+        ActiveCharacter:SetEquipment(equipment, "current");
+        ActiveCharacter:SetTransmog(transmog, "current");
+    end
+end
+
 local function UpdateAchievements()
     if (ActiveCharacter ~= nil) then
 
@@ -237,69 +247,13 @@ local Events = {
     --"UI_INFO_MESSAGE",
     "PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
     "PLAYER_UPDATE_RESTING",
+    "PLAYER_EQUIPMENT_CHANGED",
 
     "PLAYER_LOGOUT",
     "UPDATE_EXHAUSTION",
 }
 
 
-local function ModelTest()
-    local scene = CreateFrame(
-        "ModelScene", nil, UIParent, "ModelSceneMixinTemplate"
-    );
-
-    scene:SetSize(400, 500);
-    scene:SetPoint("CENTER");
-    scene:Show();
-
-    scene:TransitionToModelSceneID(596, 1, 1, true);
-
-    local sex = UnitSex("player");
-
-    local races = {
-        { id = 1, file = "Human" },
-        { id = 3, file = "Dwarf" },
-        { id = 4, file = "NightElf" },
-        { id = 7, file = "Gnome" },
-    };
-
-    local actors = {};
-
-    for _, race in ipairs(races) do
-        local actor = scene:CreateActor();
-
-        print(race.file, tostring(actor)) --, actor:GetTag());
-
-        actor:SetModelByUnit(
-            "player", false, false, false, true, false, race.id
-        );
-
-        table.insert(actors, actor);
-    end
-
-    C_Timer.After(1, function()
-        for _, actor in ipairs(actors) do
-            actor:Undress();
-            actor:TryOn("item:16690");
-            actor:SetYaw(math.rad(25));
-            actor:Hide();
-        end
-
-        local index = 1;
-
-        actors[index]:Show();
-
-        C_Timer.NewTicker(3, function()
-            actors[index]:Hide();
-
-            index = (index % #actors) + 1;
-
-            actors[index]:Show();
-
-            print("Showing:", races[index].file);
-        end);
-    end);
-end
 
 
 ForeverTBDMixin = {};
@@ -316,9 +270,6 @@ function ForeverTBDMixin:OnLoad()
             end
             return;
 
-        elseif (msg == "model") then
-            ModelTest();
-            return;
 
         elseif (msg == "nodes") then
             -- local configID = C_Traits.GetConfigIDBySystemID(45);
@@ -373,22 +324,90 @@ function ForeverTBDMixin:OnLoad()
     self:RegisterForDrag("LeftButton");
 
     self.Options:SetScript("OnClick", function()
-        for _, frame in ipairs(self.Views) do
-            frame:Hide()
-        end
-        for _, tab in ipairs(self.Tabs) do
-            tab:SetChecked(false);
-        end
-        self.selectedTabID = 0;
-        self.helptipIndex = 0;
-        HelpTip:HideAll(self)
+        self:HideAll();
         self.OptionsPanel:Show();
+        --table.insert(self.tabHistory, self.OptionsPanel);
     end)
 
 
     self.OptionsPanel.RESET_EVERYTHING:SetScript("OnClick", function()
         SavedVars:Init(true);
     end)
+
+    self.BackButton.history = {};
+
+    self.BackButton:SetScript("OnClick", function()
+       -- print("Clicked back button");
+
+        --need to remove the end frame that's what is currently in view and we want to go backwards
+        local lastIndex = #self.BackButton.history;
+        if lastIndex > 1 then
+            self.BackButton.history[lastIndex] = nil;
+        end
+
+        lastIndex = #self.BackButton.history;
+        local lastFrame = self.BackButton.history[lastIndex];
+        if lastFrame then
+            --print("previous frame", lastIndex, lastFrame.name)
+            self:HideAll();
+            lastFrame.frame:Show();
+            local id = lastFrame.frame:GetID();
+            if id and (self["Tab" .. id]) then
+                for _, tab in ipairs(self.Tabs) do
+                    tab:SetChecked(false);
+                end
+                self["Tab"..id]:SetChecked(true);
+            end
+
+            -- if lastIndex > 1 then
+            --     self.BackButton.history[lastIndex] = nil;
+            -- end
+        end
+        -- print("history")
+        -- for k, info in ipairs(self.BackButton.history) do
+        --     print(k, info.name)
+        -- end
+    end)
+
+    local function RegisterHistory(frame)
+        local frameName = frame:GetName();
+        local lastIndex = #self.BackButton.history;
+        local lastFrame = self.BackButton.history[lastIndex];
+        if lastFrame then
+            if (lastFrame.name ~= frameName) then
+                table.insert(self.BackButton.history, {
+                    name = frameName,
+                    frame = frame,
+                })
+               -- print("Added:", frameName, "to history")
+            end
+        else
+            table.insert(self.BackButton.history, {
+                name = frameName,
+                frame = frame,
+            })
+            --print("Added:", frameName, "to history")
+        end
+        if lastIndex > 0 then
+            self.BackButton:Show();
+        end
+
+        -- print("history after registered frame")
+        -- for k, info in ipairs(self.BackButton.history) do
+        --     print(k, info.name)
+        -- end
+    end
+
+    -- table.insert(self.BackButton.history, {
+    --     name = self.CharacterSummary:GetName(),
+    --     frame = self.CharacterSummary,
+    -- })
+
+    for _, frame in ipairs(self.Views) do
+        frame:HookScript("OnShow", function()
+            RegisterHistory(frame)
+        end)
+    end
 
     self.selectedTabID = 1;
     for k, tab in ipairs(self.Tabs) do
@@ -460,7 +479,20 @@ function ForeverTBDMixin:OnLoad()
 
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnInitialized, self.SavedVars_OnInitialized, self)
     addon.CallbackRegistry:RegisterCallback(addon.Callbacks.SavedVars_OnConfigChanged, self.SavedVars_OnConfigChanged, self)
+    addon.CallbackRegistry:RegisterCallback(addon.Callbacks.Character_OnProfileSelected, self.Character_OnProfileSelected, self)
 
+end
+
+function ForeverTBDMixin:HideAll()
+    for _, frame in ipairs(self.Views) do
+        frame:Hide()
+    end
+    for _, tab in ipairs(self.Tabs) do
+        tab:SetChecked(false);
+    end
+    self.selectedTabID = 0;
+    self.helptipIndex = 0;
+    HelpTip:HideAll(self)
 end
 
 function ForeverTBDMixin:OnEvent(event, ...)
@@ -479,7 +511,9 @@ function ForeverTBDMixin:OnTabSelected(tab)
     for _, frame in ipairs(self.Views) do
         frame:Hide();
         if (frame:GetID() == tab:GetID()) then
+            --print("showing", tab:GetID(), frame:GetName())
             frame:Show();
+            --table.insert(self.tabHistory, frame);
             self.selectedTabID = tab:GetID();
         end
     end
@@ -507,19 +541,6 @@ end
 function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
 
     Comms:Init()
-
-    -- Comms:RegisterHandler("Test", function(payload, sender, distribution)
-    --     print("Comms IN");
-    --     print(sender, distribution);
-    --     print("===== payload =====")
-    --     DevTools_Dump(payload);
-    -- end)
-
-    -- C_Timer.After(5, function()
-    --     Comms:SendWhisperMessage("Test", {
-    --         foo = "bar",
-    --     }, "Luna Thistlebrew")
-    -- end)
 
     self:CreateMinimapButton();
     self:CreateOptions();
@@ -562,12 +583,14 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
         isNew = true;
     end
 
+    C_GuildInfo.GuildRoster();
+
     if (isInitial == true) then
         local loginTime = time();
         ActiveCharacter:SetLoginTime(loginTime);
-        ActiveCharacter:SetExhaustion(GetXPExhaustion());
+        ActiveCharacter:SetExhaustion(GetXPExhaustion()); --?
         local isResting = IsResting();
-        ActiveCharacter:SetResting(isResting);
+        ActiveCharacter:SetResting(isResting); --?
     end
 
     addon.ActiveCharacter = ActiveCharacter;
@@ -592,25 +615,129 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
     local isResting = IsResting();
     ActiveCharacter:SetResting(isResting);
 
+    local PVP_RANK_POINTS_FACTION_ID = 2800; --this didn't /dump so just hardcode locally
+    local progressionInfo = C_MajorFactions.GetMajorFactionProgressionInfo(PVP_RANK_POINTS_FACTION_ID);
+    ActiveCharacter:SetPvpProgressionInfo(progressionInfo);
+
+
+    --can only call this on the logged in character
+    ActiveCharacter:CheckAttunements();
+
+    --[[
+    local guildName = GetGuildInfo("player");
+    if IsInGuild() and guildName then
+        --print("SV loaded set guild", guildName)
+        ActiveCharacter:SetGuild(guildName)
+    else
+        --print("SV loaded no guild name")
+        ActiveCharacter:SetGuild("")
+    end
+    ]]
+
     UpdateLocation();
     UpdateXP();
     UpdateMoney();
     UpdateLevel(UnitLevel("player"));
     UpdateProfessions();
+    UpdateEquipment();
 
-    -- if (ActiveCharacter ~= nil) then
-    --     local loginTime = ActiveCharacter:GetLoginTime();
-    --     if (loginTime == nil) then
-    --         local loginTime = time();
-    --         ActiveCharacter:SetLoginTime(loginTime);
-    --     end
-    -- end
+
+    --local talents = addon.Api.GetTalentDistribution();
+    --local talents = addon.Api.GetPurchasedTalents()
+    --DevTools_Dump({talents})
+
+
+    --[[
+        Handle comms events here where they need to interact with the addon UI
+    ]]
+
+    Comms:RegisterHandler("GuildMemberProfileReturn", function(payload, sender, distribution)
+        --print("Got profile data");
+        --DevTools_Dump({payload})
+        --self:HideAll();
+       -- self.CharacterProfile:SetProfile(payload.profile);
+        --self.CharacterProfile:LoadProfile();
+        --self.CharacterProfile:Show();
+        -- table.insert(self.tabHistory, self.CharacterProfile);
+       
+        SavedVars:SaveProfile(payload.profile);
+        self:HideAll();
+        self.CharacterProfile:SetProfile(payload.profile);
+        self.CharacterProfile:LoadProfile();
+        self.CharacterProfile:Show();
+    end)
+
+    Comms:RegisterHandler("GuildMemberProfileRequest", function(payload, sender, distribution)
+        --print("Got profile request!")
+        local profileData = addon.Api.GenerateCharacterProfileData(payload.name)
+        --DevTools_Dump({profileData})
+        if profileData then
+            --print("Sending profile data...")
+            Comms:SendWhisperMessage("GuildMemberProfileReturn", {profile = profileData}, sender);
+        end
+    end)
 
     if isNew == true then
         addon.CallbackRegistry:TriggerEvent(addon.Callbacks.SavedVars_OnDataChanged);
     end
 end
 
+local PROFILE_REQUEST_DELAY = (60*60); --an hour for now
+function ForeverTBDMixin:Character_OnProfileSelected(characterName, onlineCommsTarget)
+
+    characterName = string.gsub(characterName, "-", " ")
+
+    --print("profile_selected", characterName, onlineCommsTarget)
+
+    --route all profile requests through here Comms:SendWhisperMessage("GuildMemberProfileRequest", { name = info.name, }, profile.onlineCharacter);
+
+    --check if its our on character, if so set and load we don't need to save this data
+    for _, character in ipairs(addon.Characters) do
+        if character:GetName("chat") == characterName then
+            local profileData = addon.Api.GenerateCharacterProfileData(characterName);
+            if profileData then
+                self.CharacterProfile:SetProfile(profileData);
+                self.CharacterProfile:LoadProfile();
+                self:HideAll();
+                self.CharacterProfile:Show();
+                --print("own character")
+                return;
+            end
+        end
+    end
+
+    --then look for existing profile data and setup the profile view
+    local localProfile = SavedVars:FindProfile(characterName)
+    local requestProfile = false;
+    if localProfile then
+        self.CharacterProfile:SetProfile(localProfile);
+        self.CharacterProfile:LoadProfile();
+        self:HideAll();
+        self.CharacterProfile:Show();
+       -- print("local profile data")
+
+        if localProfile.received and (localProfile.received < (time() - PROFILE_REQUEST_DELAY)) then
+            requestProfile = true;
+        end
+    else
+        requestProfile = true;
+    end
+
+    if (requestProfile == true) then
+        --print("requestign via comms")
+        if onlineCommsTarget then
+            Comms:SendWhisperMessage("GuildMemberProfileRequest", { name = characterName, }, onlineCommsTarget);
+        else
+            Comms:SendWhisperMessage("GuildMemberProfileRequest", { name = characterName, }, characterName);
+        end
+    end
+
+    -- local profileData = addon.Api.GenerateCharacterProfileData(characterName);
+    -- self:HideAll();
+    -- self.CharacterProfile:SetProfile(profileData);
+    -- self.CharacterProfile:LoadProfile();
+    -- self.CharacterProfile:Show();
+end
 
 function ForeverTBDMixin:CreateOptions()
 
@@ -870,6 +997,10 @@ function ForeverTBDMixin:InitHelpTips()
         [5] = {
             [1] = self.Interactions.InteractionsScrollBox,
         },
+
+        [6] = {
+            [1] = self.Guild.Roster,
+        },
     }
 
     self.helptipIndex = 0;
@@ -981,6 +1112,11 @@ end
 
 function ForeverTBDMixin:PLAYER_UPDATE_RESTING()
     UpdateResting()
+end
+
+function ForeverTBDMixin:PLAYER_EQUIPMENT_CHANGED(...)
+    local equipmentSlot, hasCurrent = ...;
+    UpdateEquipment()
 end
 
 --[[ end ]]

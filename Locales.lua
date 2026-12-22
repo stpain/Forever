@@ -55,6 +55,16 @@ locales.enUS = {
             "Added guild tab, shows members their class, level and professions.",
             "Guild tab also shows guild stats, class/profession charts and members counts.",
         },
+        [0.8] = {
+            "Added character profiles, click your character in the summary view to view its profile.",
+            "You can also click guild members to view their profile (subject to installing addon).",
+            "You can click professions and alts in the profile as well as toggle transmog.",
+            "Updated the character summary to show attunements.",
+            "Character summary professions can be clicked to load recipes.",
+            "Added a 'Back' button so you can navigate back through the addon.",
+            "Fixed a bug for interactions loading in reverse.",
+            "Fixed a bug with fresh installs trying to load character summary."
+        }
     },
     
     --config display text and _TT (tooltip text)
@@ -79,6 +89,8 @@ locales.enUS = {
     guildChatMessageIdentityMessage = "Set a nickname for guild chat.",
     guildChatMessageIdentityMessage_TT = "You can set a nickname to apply as a prefix to your guild chat messages.\n\nLeave blank to remove.",
 
+    --profile
+    profileModelTooltip = "Character models are taken from characters around you when you enter the world. The character customization options will show differently to the actual profile character.\n\nTransmog data may not always be available.",
 
     --dialogs
     confirmTakeInboxGoldDialogText_S = "Are you sure you want to take this gold?\n\nDo you trust the sender: %s.",

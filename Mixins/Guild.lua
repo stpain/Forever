@@ -2,6 +2,8 @@
 
 local addonName, addon = ...;
 
+local Comms = addon.Comms;
+
 local professions = {
     171,
     164,
@@ -31,16 +33,42 @@ local MemberRowLabelWidths = {
 }
 
 
+--[[
+    Move this into a shared table?
+]]
+local Keys = {
+    "scarletKey",
+    "workshopKey",
+    "malletOfZulfarrak",
+    "scepterOfCelebras",
+    "shadowforgeKey",
+    "crescentKey",
+    "skeletonKey",
+    "keyToTheCity" ,
+    "sealOfAscension",
+}
 
-local function ScanRoster()
-
-end
-
-
-
--- local GuildRosterEvents = {
---     "GUILD_ROSTER_UPDATE",
--- }
+--[[
+    Keep these 3 tables in sync, or make a proper table of tables
+]]
+local Attunements = {
+    "naxxramas",
+    "blackwingLair" ,
+    "moltenCore",
+    "onyxia",
+}
+local AttunementsIcons = {
+    254094, --kel
+    134154, --nef
+    135790, --rag
+    134153, --ony
+}
+local AttunementsNpcIDs = {
+    15990, --kel
+    11583, --nef
+    11502, --rag
+    10184, --ony
+}
 
 
 ForeverTBDGuildRosterMemberRowMixin = {};
@@ -59,6 +87,23 @@ function ForeverTBDGuildRosterMemberRowMixin:OnLoad()
     end
 end
 
+function ForeverTBDGuildRosterMemberRowMixin:OnClick()
+    if (self.characterName) then
+        --print("Requesting profile data...")
+        addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Character_OnProfileSelected, self.characterName);
+
+        --dont make a comms request for ourselves
+        -- for _, character in ipairs(addon.Characters) do
+        --     if character:GetName("chat") == self.characterName then
+        --         addon.CallbackRegistry:TriggerEvent(addon.Callbacks.Character_OnProfileSelected, self.characterName);
+        --         return
+        --     end
+        -- end
+
+        -- Comms:SendWhisperMessage("GuildMemberProfileRequest", { name = self.characterName, }, self.characterName);
+    end
+end
+
 function ForeverTBDGuildRosterMemberRowMixin:OnEnter()
     self.Highlight:Show()
 end
@@ -67,6 +112,8 @@ function ForeverTBDGuildRosterMemberRowMixin:OnLeave()
     self.Highlight:Hide()
 end
 function ForeverTBDGuildRosterMemberRowMixin:RefreshCharacter(data)
+
+    self.characterName = data.name;
 
     if (data.lastOnlineHour == nil) then
         local _, class = GetClassInfo(data.classID);
@@ -86,27 +133,34 @@ function ForeverTBDGuildRosterMemberRowMixin:RefreshCharacter(data)
     self.Name:SetText(data.name);
     self.Level:SetText(data.level);
     self.Zone:SetText(data.zone);
-    -- self.Profession1:SetText("");
-    -- self.Profession2:SetText("");
     self.Profession1:SetText(data.profession1Name);
     self.Profession2:SetText(data.profession2Name);
-    -- if (data.profession1) then
-    --     local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(data.profession1);
-    --     self.Profession1:SetText(info.professionName or "");
-    -- end
-    -- if (data.profession2) then
-    --     local info = C_TradeSkillUI.GetProfessionInfoBySkillLineID(data.profession2);
-    --     self.Profession2:SetText(info.professionName or "");
-    -- end
+
 end
 
 function ForeverTBDGuildRosterMemberRowMixin:ClearCharacter()
+    self.characterName = nil;
     self.Name:SetText("");
     self.Level:SetText("");
     self.Zone:SetText("");
     self.Profession1:SetText("");
     self.Profession2:SetText("");
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ForeverTBDGuildRosterMixin = {};
@@ -160,12 +214,16 @@ function ForeverTBDGuildRosterMixin:OnLoad()
     end)
 
     self.roster = {};
-    self.rosterFilters = {};
+    self.rosterFilters = {
+        offline = function(memberData)
+            return (memberData.lastOnlineHour == nil) and true or false;
+        end,
+    };
 
     self.Roster.ToggleOffline.Text:ClearAllPoints();
     self.Roster.ToggleOffline.Text:SetPoint("RIGHT", self.Roster.ToggleOffline, "LEFT", -5, 0)
     self.Roster.ToggleOffline.Text:SetText(SHOW_OFFLINE_MEMBERS)
-    self.Roster.ToggleOffline:SetChecked(true);
+    self.Roster.ToggleOffline:SetChecked(false);
     self.Roster.ToggleOffline:SetScript("OnClick", function(checkbox)
         local checked = checkbox:GetChecked();
         self:RefreshRoster("offline", function(memberData)
@@ -268,12 +326,21 @@ function ForeverTBDGuildRosterMixin:OnEvent(event, ...)
         self:RefreshChart();
         self:RefreshInfo();
         self.GMOT.Text:SetText(C_GuildInfo.GetMOTD());
+
+        local guildName = GetGuildInfo("player");
+        if IsInGuild() and guildName then
+            --print("Guild UI, set guild", guildName)
+            addon.ActiveCharacter:SetGuild(guildName)
+        else
+            --print("Guild UI - no guild name")
+            addon.ActiveCharacter:SetGuild("")
+        end
     end
 end
 
 function ForeverTBDGuildRosterMixin:RefreshInfo()
 
-    local guildName = GetGuildInfo("player");
+    local guildName = GetGuildInfo("player"); --:SetGuild(guild)
     self.Info.GuildName:SetText(guildName);
 
     local totalMembers, onlineMembers, uniqueMembers = 0, 0, 0;
@@ -398,7 +465,7 @@ function ForeverTBDGuildRosterMixin:RefreshRoster(filterKey, filterFunc)
     -- end
 
 
-    self.Roster.ScrollBox:SetDataProvider(rosterDataProvider);
+    self.Roster.ScrollBox:SetDataProvider(rosterDataProvider, true);
 end
 
 function ForeverTBDGuildRosterMixin:RefreshChart(dataSource)

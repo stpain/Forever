@@ -71,7 +71,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     </Anchors>
                 </FontString>
                 <FontString parentKey="HomeLocation" inherits="GameFontNormalLarge" justifyH="LEFT">
-                    <Size x="214" y="24"/>
+                    <Size x="240" y="24"/>
                     <Anchors>
                         <Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="TOPRIGHT" x="12" y="0"/>
                     </Anchors>
@@ -88,6 +88,23 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                         <Anchor point="TOPLEFT" relativeKey="$parent.Money" relativePoint="BOTTOMLEFT" x="0" y="-2"/>
                     </Anchors>
                 </FontString>
+
+                <!-- <Texture file="Interface/Buttons/WHITE8x8">
+                    <Color r="0.84765625" g="0.76171875" b="0.1796875" a="0.3"/>
+                    <Size x="388" y="2"/>
+                    <Anchors>
+                        <Anchor point="RIGHT" x="-2" y="0"/>
+                    </Anchors>
+                </Texture> -->
+
+                <!-- <Texture file="Interface/Buttons/WHITE8x8">
+                    <Color r="0.84765625" g="0.76171875" b="0.1796875" a="0.2"/>
+                    <Size x="388" y="2"/>
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" x="20" y="1"/>
+                        <Anchor point="BOTTOMRIGHT" x="-20" y="1"/>
+                    </Anchors>
+                </Texture> -->
             </Layer>
         </Layers>
 
@@ -118,7 +135,8 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     <Anchor point="BOTTOMLEFT" x="80" y="5"/>
                 </Anchors>
             </StatusBar>
-            <Button parentKey="Profession1Button" inherits="SmallItemButtonTemplate">
+
+            <Button parentKey="Profession1Button" inherits="SmallItemButtonTemplate" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" x="538" y="-4"/>
                 </Anchors>
@@ -128,7 +146,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     </OnLeave>
                 </Scripts>
             </Button>
-            <Button parentKey="Profession2Button" inherits="SmallItemButtonTemplate">
+            <Button parentKey="Profession2Button" inherits="SmallItemButtonTemplate" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.Profession1Button" relativePoint="BOTTOMLEFT" x="0" y="-3"/>
                 </Anchors>
@@ -139,7 +157,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </Scripts>
             </Button>
 
-            <Button parentKey="CookingButton" inherits="SmallItemButtonTemplate">
+            <Button parentKey="CookingButton" inherits="SmallItemButtonTemplate" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.Profession1Button" relativePoint="TOPRIGHT" x="5" y="0"/>
                 </Anchors>
@@ -149,7 +167,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     </OnLeave>
                 </Scripts>
             </Button>
-            <Button parentKey="FishingButton" inherits="SmallItemButtonTemplate">
+            <Button parentKey="FishingButton" inherits="SmallItemButtonTemplate" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.CookingButton" relativePoint="BOTTOMLEFT" x="0" y="-3"/>
                 </Anchors>
@@ -160,7 +178,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </Scripts>
             </Button>
 
-            <Button parentKey="FirstAidButton" inherits="SmallItemButtonTemplate">
+            <Button parentKey="FirstAidButton" inherits="SmallItemButtonTemplate" hidden="true">
                 <Anchors>
                     <Anchor point="TOPLEFT" relativeKey="$parent.CookingButton" relativePoint="TOPRIGHT" x="5" y="0"/>
                 </Anchors>
@@ -170,16 +188,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     </OnLeave>
                 </Scripts>
             </Button>
-            <!-- <Button parentKey="MoneyButton" inherits="SmallItemButtonTemplate">
-                <Anchors>
-                    <Anchor point="TOPLEFT" relativeKey="$parent.FirstAidButton" relativePoint="BOTTOMLEFT" x="0" y="-3"/>
-                </Anchors>
-                <Scripts>
-                    <OnLeave>
-                        GameTooltip_SetDefaultAnchor(GameTooltip, UIParent);
-                    </OnLeave>
-                </Scripts>
-            </Button> -->
+
         </Frames>
         <Scripts>
             <OnLoad method="OnLoad"/>
@@ -189,12 +198,13 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 
 
     <Frame name="ForeverTBDCharacterSummary" mixin="ForeverTBDCharacterSummaryMixin" virtual="true">
+
         <Frames>
             <Button parentKey="DropdownButtonFaction" inherits="ForeverTBDDropdownButtonTemplate">
                 <KeyValues>
                     <KeyValue key="defaultText" value="FACTION" type="global"/>
                 </KeyValues>
-                <Size x="130" y="28"/>
+                <Size x="120" y="28"/>
                 <Anchors>
                     <Anchor point="TOPLEFT" x="10" y="-6"/>
                 </Anchors>
@@ -203,7 +213,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 <KeyValues>
                     <KeyValue key="defaultText" value="CLASS" type="global"/>
                 </KeyValues>
-                <Size x="130" y="28"/>
+                <Size x="120" y="28"/>
                 <Anchors>
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownButtonFaction" x="10" y="0"/>
                 </Anchors>
@@ -212,7 +222,7 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 <KeyValues>
                     <KeyValue key="defaultText" value="PROFESSIONS_BUTTON" type="global"/>
                 </KeyValues>
-                <Size x="140" y="28"/>
+                <Size x="135" y="28"/>
                 <Anchors>
                     <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownButtonClass" x="10" y="0"/>
                 </Anchors>
@@ -222,9 +232,9 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
 
             <Slider parentKey="LevelSlider" inherits="ForeverTBDSlider" minValue="1" maxValue="60" valueStep="1" defaultValue="1">
                 <Anchors>
-                    <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownButtonProfession" x="60" y="0"/>
+                    <Anchor point="LEFT" relativePoint="RIGHT" relativeKey="$parent.DropdownButtonProfession" x="50" y="0"/>
                 </Anchors>
-                <Size x="120" y="26"/>
+                <Size x="105" y="26"/>
                 <Layers>
                     <Layer level="OVERLAY">
                         <FontString parentKey="WidgetLabel" inherits="GameFontWhite" text="LEVEL">
@@ -235,6 +245,31 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                     </Layer>
                 </Layers>
             </Slider>
+
+            <Button parentKey="Options">
+                <Anchors>
+                    <Anchor point="TOPRIGHT" x="-8" y="-8"/>
+                </Anchors>
+                <Size x="32" y="32"/>
+                <NormalTexture atlas="common-button-square-gray-up"/>
+                <PushedTexture atlas="common-button-square-gray-down"/>
+                <HighlightTexture atlas="WoWShare-Highlight">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="5" y="-5"/>
+                        <Anchor point="BOTTOMRIGHT" x="-5" y="5"/>
+                    </Anchors>
+                </HighlightTexture>
+                    <Layers>
+                    <Layer level="OVERLAY">
+                        <Texture atlas="OptionsIcon-Brown">
+                            <Anchors>
+                                <Anchor point="CENTER"/>
+                            </Anchors>
+                            <Size x="14" y="14"/>
+                        </Texture>
+                    </Layer>
+                    </Layers>
+            </Button>
 
             <Frame parentKey="ScrollBox" inherits="WowScrollBoxList" frameStrata="HIGH">
                 <Anchors>
@@ -250,6 +285,18 @@ https://raw.githubusercontent.com/Gethe/wow-ui-source/refs/heads/live/Interface/
                 </Anchors>
             </EventFrame>
         </Frames>
+
+        <Layers>
+            <Layer level="OVERLAY">
+                <FontString parentKey="ProfKeyHeader" inherits="GameFontNormalLarge" justifyH="LEFT" text="Keys and Professions">
+                    <Size x="214" y="20"/>
+                    <Anchors>
+                        <Anchor point="LEFT" relativeKey="$parent.LevelSlider" relativePoint="RIGHT" x="10" y="0"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+
         <Scripts>
             <OnLoad method="OnLoad"/>
             <OnShow method="OnShow"/>

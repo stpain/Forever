@@ -196,6 +196,7 @@ end
 
 local ReagentButtonPool = CreateFramePool("ItemButton", UIParent, "ForeverTBDReagentsButtonTemplate", Resetter);
 function ForeverTBDRecipeSchematicMixin:SetRecipe(professionID, skillLineID, recipeID, item, spell)
+
     self.recipeID = recipeID;
     self.item = item;
     self.spell = spell;
