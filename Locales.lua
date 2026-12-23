@@ -64,6 +64,10 @@ locales.enUS = {
             "Added a 'Back' button so you can navigate back through the addon.",
             "Fixed a bug for interactions loading in reverse.",
             "Fixed a bug with fresh installs trying to load character summary."
+        },
+        [0.81] = {
+            "[BUG] fixed decompressing profile data error",
+            "[BUG] Added check for secret value when nameplates added",
         }
     },
     

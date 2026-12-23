@@ -86,12 +86,18 @@ function ForeverTBDCharacterProfileMixin:SavedVars_OnInitialized()
     self:RegisterEvent("NAME_PLATE_UNIT_ADDED");
 end
 
-local sexSeen = {}
+local genderCaptured = {}
 function ForeverTBDCharacterProfileMixin:OnEvent(event, ...)
     if (event == "NAME_PLATE_UNIT_ADDED") then
         local unit = ...;
         local sex = UnitSex(unit);
-        if UnitIsPlayer(unit) and (sexSeen[sex] == nil) then
+        if issecretvalue(sex) then
+            return;
+        end
+        if (sex == nil) then
+            return;
+        end
+        if UnitIsPlayer(unit) and (genderCaptured[sex] == nil) then
             for _, race in ipairs(races) do
                 local actor = self.Model:CreateActor();
                 local success = actor:SetModelByUnit(unit, false, false, false, true, false, race);
@@ -102,11 +108,11 @@ function ForeverTBDCharacterProfileMixin:OnEvent(event, ...)
                         actor = actor,
                     });
                     actor:Hide();
-                    sexSeen[sex] = true;
+                    genderCaptured[sex] = true;
                     --print("added", race, sex, "actor")
                 end
             end
-            if ((sexSeen[2] == true) and (sexSeen[3] == true)) then
+            if ((genderCaptured[2] == true) and (genderCaptured[3] == true)) then
                 self:UnregisterEvent("NAME_PLATE_UNIT_ADDED");
             end
         end

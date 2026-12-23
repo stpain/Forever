@@ -440,15 +440,15 @@ function SavedVars:FindProfile(characterName)
     if self.db and self.db.profiles then
         local cbor = self.db.profiles[characterName];
         if cbor then
-            local decoded = C_EncodingUtil.DecodeBase64(cbor)
+            local decoded = C_EncodingUtil.DecodeBase64(cbor);
             if not decoded then
                 return nil;
             end
-            local decompressed = C_EncodingUtil.DecompressString(cbor, Enum.CompressionMethod.Deflate)
+            local decompressed = C_EncodingUtil.DecompressString(decoded, Enum.CompressionMethod.Deflate);
             if not decompressed then
                 return nil;
             end
-            return C_EncodingUtil.DeserializeCBOR(decompressed)
+            return C_EncodingUtil.DeserializeCBOR(decompressed);
         end
     end
 end
@@ -461,8 +461,8 @@ function SavedVars:SaveProfile(profile)
         local received = time();
         local identifier = profile.name;
         profile.received = received;
-        local serialized = C_EncodingUtil.SerializeCBOR(profile)
-        local compressed = C_EncodingUtil.CompressString(serialized, Enum.CompressionMethod.Deflate)
+        local serialized = C_EncodingUtil.SerializeCBOR(profile);
+        local compressed = C_EncodingUtil.CompressString(serialized, Enum.CompressionMethod.Deflate);
         if not compressed then
             return nil
         end

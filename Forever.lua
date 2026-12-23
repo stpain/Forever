@@ -651,6 +651,12 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
         Handle comms events here where they need to interact with the addon UI
     ]]
 
+    -- addon.GuildUsers = {};
+    -- Comms:RegisterHandler("GuildMemberHelloWorld", function(payload, sender, distribution)
+    --     addon.GuildUsers[sender] = true;
+    -- end)
+
+
     Comms:RegisterHandler("GuildMemberProfileReturn", function(payload, sender, distribution)
         --print("Got profile data");
         --DevTools_Dump({payload})
@@ -659,7 +665,7 @@ function ForeverTBDMixin:SavedVars_OnInitialized(isReset, isInitial)
         --self.CharacterProfile:LoadProfile();
         --self.CharacterProfile:Show();
         -- table.insert(self.tabHistory, self.CharacterProfile);
-       
+
         SavedVars:SaveProfile(payload.profile);
         self:HideAll();
         self.CharacterProfile:SetProfile(payload.profile);
